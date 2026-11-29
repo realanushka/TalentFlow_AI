@@ -1,0 +1,24 @@
+# Secrets, never commit these
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Local uploads and OS files
+backend/uploads/
+.DS_Store
+Thumbs.db
