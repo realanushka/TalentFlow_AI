@@ -1,0 +1,55 @@
+"""Application settings. The only place that reads environment variables."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    ENVIRONMENT: str = "development"
+
+    # Database (required)
+    DATABASE_URL: str
+
+    # Supabase (needed from Week 1 Step 12 onwards)
+    SUPABASE_URL: str | None = None
+    SUPABASE_JWKS_URL: str | None = None
+    SUPABASE_SERVICE_ROLE_KEY: str | None = None
+    STORAGE_BUCKET: str = "resumes"
+
+    # AI providers (needed from Week 3)
+    LLM_PROVIDER: str | None = None
+    LLM_MODEL: str | None = None
+    LLM_API_KEY: str | None = None
+    EMBEDDING_PROVIDER: str | None = None
+    EMBEDDING_MODEL: str | None = None
+    EMBEDDING_API_KEY: str | None = None
+
+    # Limits
+    MAX_UPLOAD_MB: int = 10
+    ORG_DAILY_PROCESSING_LIMIT: int = 100
+
+    # HTTP / monitoring
+    CORS_ORIGINS: str = "http://localhost:3000"  # comma-separated
+    SENTRY_DSN: str | None = None
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # values come from env
+
+
+settings = get_settings()
