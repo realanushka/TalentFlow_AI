@@ -17,8 +17,15 @@ class Settings(BaseSettings):
 
     ENVIRONMENT: str = "development"
 
-    # Database (required)
+    # Database (required). The app connects as `talentflow_app`, a role that cannot bypass RLS.
     DATABASE_URL: str
+    # Alembic connects as the table owner (it creates tables, roles and policies).
+    # Falls back to DATABASE_URL when unset.
+    MIGRATIONS_DATABASE_URL: str | None = None
+
+    # Public web app URL, used to build invitation links.
+    FRONTEND_URL: str = "http://localhost:3000"
+    INVITE_EXPIRY_DAYS: int = 7
 
     # Supabase (needed from Week 1 Step 12 onwards)
     SUPABASE_URL: str | None = None
@@ -41,6 +48,14 @@ class Settings(BaseSettings):
     # HTTP / monitoring
     CORS_ORIGINS: str = "http://localhost:3000"  # comma-separated
     SENTRY_DSN: str | None = None
+
+    @property
+    def migrations_database_url(self) -> str:
+        return self.MIGRATIONS_DATABASE_URL or self.DATABASE_URL
+
+    @property
+    def supabase_issuer(self) -> str | None:
+        return f"{self.SUPABASE_URL.rstrip('/')}/auth/v1" if self.SUPABASE_URL else None
 
     @property
     def cors_origins_list(self) -> list[str]:

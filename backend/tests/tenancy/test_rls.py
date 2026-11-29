@@ -1,0 +1,100 @@
+"""Step 14: PostgreSQL Row Level Security is a second safety net.
+
+These tests talk to the database as `talentflow_app` with NO application filters,
+simulating a buggy query that forgot `WHERE organization_id = ...`.
+"""
+
+import uuid
+from collections.abc import AsyncIterator
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+from sqlalchemy.pool import NullPool
+
+from app.core.config import settings
+from tests.conftest import ApiUser
+
+
+@pytest.fixture
+async def app_conn() -> AsyncIterator[AsyncConnection]:
+    engine = create_async_engine(settings.DATABASE_URL, poolclass=NullPool)
+    async with engine.connect() as conn:
+        yield conn
+    await engine.dispose()
+
+
+async def _as(conn: AsyncConnection, user: ApiUser, org: uuid.UUID | None) -> None:
+    await conn.execute(
+        text("SELECT set_config('app.user_id', :u, true), set_config('app.user_email', :e, true)"),
+        {"u": str(user.id), "e": user.email},
+    )
+    if org:
+        await conn.execute(text("SELECT set_config('app.org_id', :o, true)"), {"o": str(org)})
+
+
+async def test_app_role_is_not_privileged(app_conn: AsyncConnection) -> None:
+    row = (
+        await app_conn.execute(
+            text("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")
+        )
+    ).one()
+    assert tuple(row) == (False, False)
+
+
+async def test_unfiltered_query_only_sees_current_org(
+    app_conn: AsyncConnection, user_a: ApiUser, org_a: uuid.UUID, org_b: uuid.UUID
+) -> None:
+    async with app_conn.begin():
+        await _as(app_conn, user_a, org_a)
+        orgs = (
+            (await app_conn.execute(text("SELECT DISTINCT organization_id FROM audit_logs")))
+            .scalars()
+            .all()
+        )
+        assert orgs == [org_a]
+        visible_orgs = (
+            (await app_conn.execute(text("SELECT id FROM organizations"))).scalars().all()
+        )
+        assert visible_orgs == [org_a]
+        memberships = (
+            (await app_conn.execute(text("SELECT organization_id FROM memberships")))
+            .scalars()
+            .all()
+        )
+        assert set(memberships) == {org_a}
+
+
+async def test_no_org_selected_sees_nothing_org_owned(
+    app_conn: AsyncConnection, user_a: ApiUser, org_a: uuid.UUID, org_b: uuid.UUID
+) -> None:
+    async with app_conn.begin():
+        await _as(app_conn, user_a, None)
+        count = (await app_conn.execute(text("SELECT count(*) FROM audit_logs"))).scalar_one()
+        assert count == 0
+
+
+async def test_cannot_insert_into_another_org(
+    app_conn: AsyncConnection, user_a: ApiUser, org_a: uuid.UUID, org_b: uuid.UUID
+) -> None:
+    with pytest.raises(DBAPIError, match="row-level security"):
+        async with app_conn.begin():
+            await _as(app_conn, user_a, org_a)
+            await app_conn.execute(
+                text(
+                    "INSERT INTO audit_logs (id, organization_id, action, entity_type) "
+                    "VALUES (gen_random_uuid(), :o, 'evil', 'x')"
+                ),
+                {"o": org_b},
+            )
+
+
+async def test_audit_logs_are_append_only(
+    app_conn: AsyncConnection, user_a: ApiUser, org_a: uuid.UUID
+) -> None:
+    for sql in ("UPDATE audit_logs SET action = 'x'", "DELETE FROM audit_logs"):
+        with pytest.raises(DBAPIError, match="permission denied"):
+            async with app_conn.begin():
+                await _as(app_conn, user_a, org_a)
+                await app_conn.execute(text(sql))

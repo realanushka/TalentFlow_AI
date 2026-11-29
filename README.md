@@ -150,9 +150,11 @@ docker compose up -d db
 
 # Backend
 cd backend
-python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+python -m venv ../venv && source ../venv/bin/activate    # Windows: ..\venv\Scripts\activate
+pip install -r ../requirements-dev.txt
 alembic upgrade head
+# one time per local database: let the restricted app role log in
+docker compose exec db psql -U talentflow -c "ALTER ROLE talentflow_app LOGIN PASSWORD 'talentflow_app'"
 uvicorn app.main:app --reload
 
 # Frontend (new terminal)
@@ -171,7 +173,9 @@ python scripts/seed_demo_data.py
 
 | Variable | Used by | Description |
 |---|---|---|
-| `DATABASE_URL` | backend | Postgres connection string (non-superuser role, RLS enforced) |
+| `DATABASE_URL` | backend | Postgres connection string for the app, as the restricted `talentflow_app` role (RLS enforced) |
+| `MIGRATIONS_DATABASE_URL` | backend | Owner connection string used by Alembic (creates tables, roles, policies) |
+| `FRONTEND_URL` | backend | Web app URL, used to build invitation links |
 | `SUPABASE_URL` | both | Supabase project URL |
 | `SUPABASE_ANON_KEY` | frontend | Public anon key (auth only) |
 | `SUPABASE_JWKS_URL` | backend | JWKS endpoint for verifying access tokens |
@@ -210,7 +214,7 @@ Endpoint reference: [`docs/api-design.md`](docs/api-design.md)
 # Backend
 cd backend
 pytest                       # all tests
-pytest tests/tenancy         # cross-organization isolation suite
+pytest tests/tenancy         # cross-organization isolation suite (uses a separate talentflow_test DB)
 
 # Frontend
 cd frontend

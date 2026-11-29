@@ -15,12 +15,15 @@ config = context.config
 
 # The DB URL comes from settings (backend/.env), never from alembic.ini.
 # "%" is escaped because ConfigParser treats it as interpolation.
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
+config.set_main_option(
+    "sqlalchemy.url", settings.migrations_database_url.replace("%", "%%")
+)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep the app's loggers enabled when migrations run inside the test process.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
