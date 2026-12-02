@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import DbSession, require_permission
 from app.core.permissions import Permission
@@ -22,13 +22,18 @@ from app.schemas.candidate import (
     ProfileSkill,
 )
 from app.services.candidates import service as candidate_service
+from app.services.candidates.deletion import delete_candidate as delete_candidate_service
 from app.services.candidates.profile import SCALAR_FIELDS, EffectiveProfile, effective_profile
 from app.services.candidates.service import display_name
+from app.storage.base import StorageClient
+from app.storage.factory import get_storage
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
 
 CanRead = Annotated[TenantContext, Depends(require_permission(Permission.CANDIDATES_READ))]
 CanWrite = Annotated[TenantContext, Depends(require_permission(Permission.CANDIDATES_WRITE))]
+CanDelete = Annotated[TenantContext, Depends(require_permission(Permission.CANDIDATES_DELETE))]
+Storage = Annotated[StorageClient, Depends(get_storage)]
 
 
 def document_summary(doc: Document) -> DocumentSummary:
@@ -163,3 +168,13 @@ async def update_candidate(
     if corrections or body.reset:
         await candidate_service.update_candidate(db, ctx, candidate_id, corrections, body.reset)
     return await _read(db, ctx, candidate_id)
+
+
+@router.delete("/{candidate_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_candidate(
+    candidate_id: uuid.UUID, db: DbSession, ctx: CanDelete, storage: Storage
+) -> Response:
+    """Permanently delete the candidate, their resume files, applications, notes, matches
+    and interview questions. Admins and owners only. Cannot be undone."""
+    await delete_candidate_service(db, ctx, storage, candidate_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

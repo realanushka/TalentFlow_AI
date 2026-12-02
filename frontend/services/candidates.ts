@@ -35,3 +35,6 @@ export function uploadResume(file: File, jobId?: string) {
 export const getDocumentStatus = (id: string) => api<DocumentStatusRead>(`/documents/${id}/status`);
 export const getDocumentUrl = (id: string) =>
   api<{ url: string; expires_in: number }>(`/documents/${id}/url`);
+
+/** Permanent: removes the candidate, resume files, applications, notes and AI results. */
+export const deleteCandidate = (id: string) => api<void>(`/candidates/${id}`, { method: "DELETE" });

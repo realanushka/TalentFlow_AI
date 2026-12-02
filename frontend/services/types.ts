@@ -53,3 +53,8 @@ export type QuestionCreate = Schemas["QuestionCreate"];
 export type QuestionUpdate = Schemas["QuestionUpdate"];
 export type AnalyticsOverview = Schemas["AnalyticsOverview"];
 export type Metric = Schemas["MetricRead"];
+
+// Week 4: audit log, organization settings
+export type AuditLog = Schemas["AuditLogRead"];
+export type AuditLogPage = Schemas["AuditLogPage"];
+export type OrganizationUpdate = Schemas["OrganizationUpdate"];

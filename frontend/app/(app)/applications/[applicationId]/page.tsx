@@ -13,6 +13,7 @@ import { NoteList } from "@/components/notes/note-list";
 import { StageHistory } from "@/components/pipeline/stage-history";
 import { StageSelect } from "@/components/pipeline/stage-mover";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardsSkeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { getApplication } from "@/services/matching";
@@ -28,7 +29,7 @@ function ApplicationWorkspace() {
     void queryClient.invalidateQueries({ queryKey: ["board"] });
   };
 
-  if (application.isLoading) return <FullPageMessage>Loading application…</FullPageMessage>;
+  if (application.isLoading) return <CardsSkeleton cards={3} label="Loading application" />;
   if (application.error) return <ErrorState message={errorMessage(application.error)} onRetry={() => application.refetch()} />;
   if (!application.data) return null;
   const a = application.data;

@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 
 from app.api.deps import DbSession, require_permission
+from app.api.rate_limit import limit_uploads
 from app.core.config import settings
 from app.core.permissions import Permission
 from app.core.tenancy import TenantContext
@@ -20,7 +21,12 @@ CanWrite = Annotated[TenantContext, Depends(require_permission(Permission.CANDID
 Storage = Annotated[StorageClient, Depends(get_storage)]
 
 
-@router.post("/upload", response_model=DocumentUploadResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/upload",
+    response_model=DocumentUploadResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(limit_uploads)],
+)
 async def upload_resume(
     db: DbSession,
     ctx: CanWrite,

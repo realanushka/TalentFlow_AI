@@ -1,5 +1,6 @@
 import { api } from "@/lib/api-client";
 import type {
+  OrganizationUpdate,
   Invitation,
   InvitationCreated,
   InvitationPreview,
@@ -40,3 +41,7 @@ export const acceptInvitation = (token: string) =>
     method: "POST",
     orgId: null,
   });
+
+/** Rename and/or set the retention period (owners only). `retention_days: null` = keep. */
+export const updateOrganization = (body: OrganizationUpdate) =>
+  api<Organization>("/organizations/current", { method: "PATCH", body });

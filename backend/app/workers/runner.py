@@ -8,8 +8,11 @@ claim (any org) → set that org's RLS context → on_start (committed) → run
 
 import asyncio
 import logging
+import time
 import uuid
 from typing import Any
+
+from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.db import SessionLocal, set_rls_org
@@ -85,14 +88,32 @@ async def run_once() -> bool:
     return True
 
 
+async def schedule_retention_purges() -> int:
+    """Queue one purge per organization that has a retention period (migration 0006)."""
+    async with SessionLocal() as session, session.begin():
+        queued = (await session.execute(text("SELECT enqueue_retention_purges()"))).scalar_one()
+    if queued:
+        logger.info("retention_purges_queued", extra={"count": queued})
+    return int(queued)
+
+
 class Worker:
     def __init__(self) -> None:
         self._task: asyncio.Task[None] | None = None
         self._stopping = asyncio.Event()
+        self._next_retention_check = 0.0  # monotonic seconds; 0 = check on start
 
     async def _loop(self) -> None:
         logger.info("worker_started")
         while not self._stopping.is_set():
+            if time.monotonic() >= self._next_retention_check:
+                try:
+                    await schedule_retention_purges()
+                except Exception:
+                    logger.exception("retention_schedule_error")
+                self._next_retention_check = (
+                    time.monotonic() + settings.RETENTION_CHECK_HOURS * 3600
+                )
             try:
                 processed = await run_once()
             except Exception:  # never let the loop die (e.g. database briefly unreachable)

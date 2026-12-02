@@ -128,3 +128,35 @@ class RequestContextMiddleware:
                 },
             )
             request_id_var.reset(token)
+
+
+def scrub_sentry_event(event: dict[str, Any], _hint: dict[str, Any]) -> dict[str, Any]:
+    """Sentry `before_send`: scrub emails/phones from messages, exception values and
+    breadcrumbs, and drop request bodies, cookies and query strings entirely."""
+    if isinstance(event.get("message"), str):
+        event["message"] = scrub(event["message"])
+    logentry = event.get("logentry")
+    if isinstance(logentry, dict):
+        for key in ("message", "formatted"):
+            if isinstance(logentry.get(key), str):
+                logentry[key] = scrub(logentry[key])
+        logentry.pop("params", None)
+    for exc in (event.get("exception") or {}).get("values", []) or []:
+        if isinstance(exc.get("value"), str):
+            exc["value"] = scrub(exc["value"])
+    crumbs = event.get("breadcrumbs")
+    for crumb in crumbs.get("values", []) if isinstance(crumbs, dict) else crumbs or []:
+        if isinstance(crumb.get("message"), str):
+            crumb["message"] = scrub(crumb["message"])
+        crumb.pop("data", None)
+    request = event.get("request")
+    if isinstance(request, dict):
+        for key in ("data", "cookies", "query_string"):
+            request.pop(key, None)
+        headers = request.get("headers")
+        if isinstance(headers, dict):
+            request["headers"] = {
+                k: v for k, v in headers.items() if k.lower() not in ("authorization", "cookie")
+            }
+    event.pop("user", None)
+    return event

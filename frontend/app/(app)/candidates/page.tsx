@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { ErrorState } from "@/components/layout/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { BOARD_STAGES, STAGE_LABELS } from "@/lib/constants";
@@ -52,7 +53,7 @@ export default function CandidatesPage() {
       {candidates.error ? (
         <ErrorState message={errorMessage(candidates.error)} onRetry={() => candidates.refetch()} />
       ) : candidates.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading candidates…</p>
+        <ListSkeleton rows={6} label="Loading candidates" />
       ) : !candidates.data?.length ? (
         <EmptyState
           title={q || stage ? "No candidates match" : "No candidates yet"}

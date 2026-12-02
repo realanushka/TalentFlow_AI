@@ -12,6 +12,7 @@ import { JobStatusBadge } from "@/components/jobs/job-status-badge";
 import { ErrorState, FullPageMessage } from "@/components/layout/states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardsSkeleton, ListSkeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { EMPLOYMENT_TYPE_LABELS, JOB_STATUS_LABELS, JOB_STATUS_NEXT, STAGE_LABELS } from "@/lib/constants";
@@ -42,7 +43,7 @@ function JobDetail() {
   const archive = useMutation({ mutationFn: () => archiveJob(jobId), onSuccess: refresh, onError });
   const restore = useMutation({ mutationFn: () => restoreJob(jobId), onSuccess: refresh, onError });
 
-  if (job.isLoading) return <FullPageMessage>Loading job…</FullPageMessage>;
+  if (job.isLoading) return <CardsSkeleton cards={2} label="Loading job" />;
   if (job.error) return <ErrorState message={errorMessage(job.error)} onRetry={() => job.refetch()} />;
   if (!job.data) return null;
   const j = job.data;
@@ -127,7 +128,7 @@ function JobDetail() {
         <CardHeader><CardTitle className="text-base">Applicants ({j.applicant_count})</CardTitle></CardHeader>
         <CardContent>
           {applicants.isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <ListSkeleton rows={3} label="Loading applicants" />
           ) : !applicants.data?.length ? (
             <EmptyState title="No applicants yet" description={archived ? undefined : "Upload resumes to add candidates to this job."} />
           ) : (

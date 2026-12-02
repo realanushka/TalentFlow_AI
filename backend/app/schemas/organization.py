@@ -20,8 +20,21 @@ class OrganizationCreate(BaseModel):
         return v
 
 
-class OrganizationUpdate(OrganizationCreate):
-    pass
+class OrganizationUpdate(BaseModel):
+    """Only the fields you send change. `retention_days: null` turns automatic deletion off."""
+
+    name: str | None = Field(default=None, min_length=2, max_length=120)
+    retention_days: int | None = Field(default=None, ge=30, le=3650)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, v: str | None) -> str | None:
+        if v is None:
+            raise ValueError("Name can't be empty")
+        v = " ".join(v.split())
+        if len(v) < 2:
+            raise ValueError("Name must have at least 2 characters")
+        return v
 
 
 class OrganizationRead(BaseModel):
@@ -30,6 +43,7 @@ class OrganizationRead(BaseModel):
     id: uuid.UUID
     name: str
     slug: str
+    retention_days: int | None
     created_at: datetime
 
 

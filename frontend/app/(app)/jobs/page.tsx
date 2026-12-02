@@ -10,6 +10,7 @@ import { JobStatusBadge } from "@/components/jobs/job-status-badge";
 import { ErrorState } from "@/components/layout/states";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { EMPLOYMENT_TYPE_LABELS, JOB_STATUS_LABELS } from "@/lib/constants";
@@ -56,7 +57,7 @@ export default function JobsPage() {
       {jobs.error ? (
         <ErrorState message={errorMessage(jobs.error)} onRetry={() => jobs.refetch()} />
       ) : jobs.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading jobs…</p>
+        <ListSkeleton rows={5} label="Loading jobs" />
       ) : !jobs.data?.length ? (
         <EmptyState
           title={q || status ? "No jobs match your filters" : "No jobs yet"}

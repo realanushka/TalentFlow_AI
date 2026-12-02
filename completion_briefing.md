@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-02 (Week 3 complete, live Gemini verified).
+> **Last updated:** 2026-12-02 (Week 4 built; status rechecked: Week 4 not committed yet, not deployed yet).
 
 ## Progress at a glance
 
@@ -12,29 +12,29 @@
 | Phase 0: Project setup | Steps 1–10 | ✅ Done | 2026-11-29 |
 | Week 1: Foundation (login, organizations, isolation) | Steps 11–19 | ✅ Done (browser sign-up test pending, see below) | 2026-11-29 |
 | Week 2: Recruitment workflow | Steps 20–30 | ✅ Done and committed. Live upload waits for the `resumes` bucket (see Week 3 open items) | 2026-11-29 |
-| Week 3: AI features | Steps 31–42 | ✅ Done. Live Gemini verified, evaluation recorded. Waiting on: private storage bucket, commit | 2026-12-02 |
-| Week 4: Quality & deployment | Steps 43–52 | ⏳ Next | — |
+| Week 3: AI features | Steps 31–42 | ✅ Done and committed (`2d4ac2f`); live Gemini + storage verified | 2026-12-02 |
+| Week 4: Quality & deployment | Steps 43–52 | 🟡 Everything buildable is built and tested. Going live on Render + recording the demo are your steps | 2026-12-02 |
 | Week 5: Beta launch | Steps 53–57 | ⬜ Not started | — |
 
 ---
 
-## Your to-do list (manual steps), as of 2026-12-02 (end of Week 3)
+## Your to-do list (manual steps), as of 2026-12-02 (end of Week 4)
 
-**All Week 3 code is done and tested** (271 backend + 27 frontend tests, live Gemini verified, evaluations recorded). What's left is manual. Rechecked just now: the only bucket is still the **public** `TalentFlow_AI_Bucket`, Week 3 is **not committed yet** (99 changed/new files), and the backend isn't running. Never paste keys into the chat.
+All the code for Weeks 1–4 is written and tested. **Rechecked 2026-12-02:** Week 4 is **not committed yet** (66 changed files), the app is **not deployed yet**, and there are no screenshots yet, so every step below is still open. What's left can only be done by you, because it happens in **your** accounts (GitHub, Render, Supabase, Google). Never paste keys or passwords into the chat.
 
-| # | What | Why | Status |
+**Already done ✅:** Gemini key added and verified · private `resumes` bucket created and live-tested · Week 3 committed.
+
+| # | What to do | How | Time |
 |---|---|---|---|
-| 1 | **Fix the storage bucket (do this first):** you created `TalentFlow_AI_Bucket`, but it is **public** and the app looks for `resumes`. Easiest: Supabase → **Storage** → **New bucket** → name `resumes` → **Public bucket: OFF** → Create. Then delete the public `TalentFlow_AI_Bucket` (it's unused). | Resumes must never be in a public bucket. Uploads fail until a private `resumes` bucket exists. | ⚠️ still open (rechecked 2026-12-02) |
-| 2 | **Add the Gemini key** | Turns on parsing, skill suggestions, interview questions and semantic matching | ✅ Done. Claude filled in the provider/model lines and copied the key to `EMBEDDING_API_KEY` |
-| 3 | **Check the key:** `python scripts\check_ai.py` | Confirms one real extraction and one embedding work | ✅ "All good" (2.5 s extraction, 768-dim embeddings) |
-| 4 | **Restart the backend** (`Ctrl+C`, then `uvicorn app.main:app --reload`) and run `alembic upgrade head` once | Loads the new `.env` values and the Week 3 tables (the dev database already has them; this is harmless) | ⬜ |
-| 5 | **Tell Claude** once the private `resumes` bucket exists | I'll re-run the live storage test (upload, private link, expiry, delete) | ⬜ (AI evaluations already done ✅) |
-| 6 | **Browser test:** follow "Try the app" steps 6–17 below, using **synthetic resumes only** (ready-made in `scripts\labeled_data\pdfs\`: `r01.pdf` … `r20.pdf`, all fictional people) | Confirms the UI end to end | ⬜ |
-| 7 | **Commit and push Week 3** (do this even before the bucket fix, so the work is safe): `git add .` → `git commit -m "feat: week 3 - AI parsing with evidence, job criteria, matching, interview kit, analytics, eval"` → `git push` | Saves the work (checked: no secrets in the changed files) | ⬜ |
-| 8 | **Check GitHub Actions is green** for the Week 2 and Week 3 pushes | CI runs lint, type checks and all tests | ⬜ |
-| — | *Optional:* enable Google sign-in (Supabase → Authentication → Providers) | Only needed if you want a "Continue with Google" button | ⬜ |
+| 1 | **Save Week 4 to GitHub** | In PowerShell: `cd D:\TalentFlow_AI` → `git add .` → `git commit -m "feat: week 4 - audit log, deletion, retention, rate limits, privacy, landing page, deployment"` → `git push`. Then on github.com → **Actions** tab → wait for the green ✅. | 5 min |
+| 2 | **Look at the demo data** | Start the app as usual, log in, and pick **"Northwind Talent (demo)"** in the organization switcher (top bar). I already created it for you: 3 jobs, 20 fictional candidates in every pipeline stage, match scores, an interview kit and 6 weeks of analytics. | 5 min |
+| 3 | **Click through the new Week 4 screens** | See "Try the app" steps 18–22 below (audit log, organization settings, deleting a candidate, the new landing page). | 10 min |
+| 4 | **Put the app online** | Follow **`docs\deployment.md`** step by step: (a) create a *second*, production Supabase project with a private `resumes` bucket, (b) run the migrations once and give the app's database role a password, (c) on render.com → New → **Blueprint** → choose your GitHub repo, (d) paste the secret values it asks for, (e) set Supabase's login URLs to your new web address. | ~1 hour |
+| 5 | **Run the automatic browser test** | Create a test account on the live site, then follow step 7.3 of `docs\deployment.md` (it signs in, creates a job, uploads a resume, checks the match and moves the stage). Tell me if anything fails. | 15 min |
+| 6 | **Screenshots + 2–3 minute demo video** | Record your screen walking through: create job → AI skill suggestions → upload → profile with evidence → match → interview kit → pipeline → analytics. Use the demo organization. Save screenshots into `docs\screenshots\` and tell me; I'll add them to the README. | 30 min |
+| — | *Optional:* Sentry error monitoring, Google sign-in | `docs\deployment.md` step 6, and Supabase → Authentication → Providers | — |
 
-> ⚠️ **Free-tier privacy reminder:** until billing is enabled on the Gemini key, upload only synthetic or test resumes, never a real person's.
+> ⚠️ **Before any real person's resume goes into the live site:** turn on billing for your Gemini key's Google Cloud project and add a budget alert (`docs\deployment.md` step 5). On the free tier, Google may use the text you send.
 
 ---
 
@@ -77,7 +77,9 @@ Then open **http://localhost:3000**.
 
 **Stop everything:** press `Ctrl+C` in terminals 2 and 3, then `docker compose stop` (your data is kept).
 
-### Try the app (what works as of Week 3)
+### Try the app (what works as of Week 4)
+
+> **Shortcut:** a ready-made demo organization, **"Northwind Talent (demo)"**, already exists in your account (3 jobs, 20 fictional candidates, every pipeline stage, matches, an interview kit and 6 weeks of analytics). Pick it in the organization switcher in the top bar. To create another: `python scripts\seed_demo_data.py --owner-email <your login email> --org-name "Another Demo"` (venv active, from `D:\TalentFlow_AI`).
 
 **Accounts and team (Week 1)**
 1. Go to http://localhost:3000/signup, create an account, and click the link in the verification email.
@@ -101,6 +103,13 @@ Then open **http://localhost:3000**.
 15. From the candidate page (or a pipeline card's **Match** link) open **AI match and interview kit**. You'll see the score with its band (*Strong / Moderate / Limited evidence*), a bar for each part of the score, matched and missing skills with evidence, uncertain items and the assistance-signal disclaimer.
 16. In **Interview kit**, click **Suggest questions**. Edit, delete or **Approve** each one, or add your own. Editing an approved question clears its approval.
 17. **Interviews** (sidebar) lists everyone in the Interview stage. **Analytics** shows pipeline metrics. Hover the ⓘ for each definition; rates show "Not enough data" until there are 5 data points.
+
+**Week 4 additions**
+18. Open the landing page (http://localhost:3000 while signed out): hero, features, how it works, responsible AI, privacy, beta and FAQ sections.
+19. **Organization** (sidebar): rename the organization or set **Data retention** (for example 1 year). Inactive candidates older than that are deleted automatically. Only the owner can change it.
+20. **Audit log** (sidebar, admins and owners only): every sensitive action, newest first, with a filter. Records hold ids and field names, never personal details.
+21. On a candidate (as admin or owner): **Delete candidate** → type `DELETE` → the candidate, their resume file and everything linked to them are gone. Try it on a demo candidate.
+22. Click around quickly: lists show grey placeholder "skeletons" while loading, and errors offer **Try again**.
 
 ### AI setup (Gemini, free tier)
 
@@ -138,6 +147,15 @@ npm run test               # unit tests
 npm run lint
 npm run typecheck
 npm run build              # production build
+
+# End-to-end browser test (Week 4; app running, inside frontend\)
+npx playwright install chromium                          # first time only
+$env:E2E_EMAIL = "<test account>"; $env:E2E_PASSWORD = "<its password>"
+npm run test:e2e                                         # local; set $env:E2E_BASE_URL for the live site
+
+# Docs and deployment (inside D:\TalentFlow_AI)
+python scripts\gen_reference_docs.py                     # regenerate database-schema.md + api-design.md
+docker build -f backend\Dockerfile -t talentflow-api .   # the image Render builds
 ```
 
 ### After changing code
@@ -145,7 +163,7 @@ npm run build              # production build
 | You changed… | Run |
 |---|---|
 | A backend model (`app/models/*`) | `alembic revision --autogenerate -m "describe change"` then `alembic upgrade head` |
-| A backend endpoint or schema | backend running, then in `frontend\`: `npm run gen:api` (regenerates `lib/api-types.ts`) |
+| A backend endpoint or schema | backend running, then in `frontend\`: `npm run gen:api` (regenerates `lib/api-types.ts`), and `python scripts\gen_reference_docs.py` (updates the docs) |
 | `requirements.txt` | `pip install -r ..\requirements-dev.txt` (venv active) |
 | `package.json` | `npm install` (inside `frontend\`) |
 
@@ -189,6 +207,11 @@ npm install
 | Resume **Failed: llm_config_error** | The Gemini key or model name is wrong. Run `python scripts\check_ai.py` |
 | AI calls fail with "busy or unavailable" | Free-tier rate limit (requests per minute). Wait a minute; queued resumes retry automatically |
 | Match says **Calculating…** for a long time | Scores are computed by the background worker after each change. Check the backend terminal for errors |
+| "Too many uploads / AI requests / invitations. Please wait N seconds" | The per-person rate limit (Week 4). Wait the time shown. Limits can be changed with `RATE_LIMIT_*` in `backend\.env` |
+| "Your organization reached today's resume processing limit" | The per-organization daily cap (`ORG_DAILY_PROCESSING_LIMIT`, default 100). Resets at midnight UTC |
+| No **Audit log** in the sidebar / no **Delete candidate** button | Only admins and owners see them. Check your role on the **Team** page |
+| Can't change **Organization** settings (fields greyed out) | Only the owner can change the name or retention period |
+| Deleting a candidate says "File storage is unavailable" | Storage didn't respond, so **nothing** was deleted (files are deleted first, on purpose). Try again in a minute |
 
 ---
 
@@ -742,7 +765,7 @@ Browser polls GET /documents/{id}/status every 2 s until Ready/Failed
 Status updated 2026-12-02 (end of Week 3):
 
 - [x] **Storage key added.** `SUPABASE_SERVICE_ROLE_KEY` is set (an `sb_secret_` key) and Supabase accepts it (live check: listing buckets works).
-- [ ] **Create the `resumes` bucket (your turn).** The live storage test showed the project has **no buckets**, so uploads fail with "File storage is unavailable" (HTTP 400, `Bucket not found`). See Week 3 open items.
+- [x] **`resumes` bucket created** (private) and live-tested on 2026-12-02.
 - [ ] **Manual browser test:** create a job → open it → upload 2–3 text PDFs (and one scanned PDF to see the failure) → view a candidate → View PDF → move stages → add a note → drag on the Pipeline board.
 - [x] **Week 2 committed** (`e7d0f73 feat: week 2 - jobs, resume upload, text extraction worker, candidates, pipeline`). Confirm on GitHub that the Actions run is green.
 
@@ -904,7 +927,7 @@ Root changes: `requirements.txt` (+`google-genai`), `.env.example` (Gemini setti
 | Exit: "Match view shows score, evidence, missing required skills, uncertainty" | ✅ automated (API) + built UI |
 | Exit: "Baseline … recorded (no claims without numbers)" | ✅ matching (hand-labeled and end-to-end) and parsing recorded with versions |
 | Exit: "Upload → profile in < ~1 min" | ✅ AI extraction takes 2.1 s median, 2.7 s max per resume (text extraction adds well under a second) |
-| Live Supabase storage | ⚠️ key accepted; the bucket you made is named `TalentFlow_AI_Bucket` and is **public**, the app needs a **private** `resumes` bucket. Nothing was stored. |
+| Live Supabase storage | ✅ private `resumes` bucket: upload, download, 5-second private link works and then expires, public URL blocked, delete confirmed |
 
 ### Evaluation baseline (Step 42)
 
@@ -952,7 +975,7 @@ Matching, scorer `v1+skills-v1`, 60 human-labeled pairs, hand-labeled profiles, 
 
 ### Open items
 
-- [ ] **Fix the storage bucket (your turn):** create a **private** bucket named `resumes` (Supabase → Storage → New bucket → `resumes` → Public OFF), and delete the public `TalentFlow_AI_Bucket`. Then tell me and I'll re-run the live storage test.
+- [x] **Private `resumes` bucket created**; live storage test passed (2026-12-02).
 - [x] **Gemini key added and verified**; parsing and end-to-end evaluations recorded.
 - [ ] **Manual browser test** of the Week 3 flow (steps 12–17 in "Try the app").
 - [ ] **Commit and push Week 3** (checked: no secrets in the changed files; `backend\.env` is git-ignored):
@@ -961,3 +984,95 @@ Matching, scorer `v1+skills-v1`, 60 human-labeled pairs, hand-labeled profiles, 
   git commit -m "feat: week 3 - AI parsing with evidence, job criteria, matching, interview kit, analytics, eval"
   git push
   ```
+
+---
+
+## Week 4: Quality & deployment 🟡
+
+> Steps 43–52 · built and tested 2026-12-02. Every part that runs on this computer is done and verified. **Going live (Render + production Supabase) and recording the demo video happen in your accounts**: see the to-do list at the top and `docs/deployment.md`.
+
+### Summary
+
+| Item | Count |
+|---|---|
+| New files | 23 |
+| Modified files | 43 (incl. regenerated `frontend/lib/api-types.ts`) |
+| New API endpoints | 2 (`DELETE /candidates/{id}`, `GET /audit-logs`) + retention on `PATCH /organizations/current` |
+| Migration | `0006_retention` (retention column with a 30–3650-day check, plus the `enqueue_retention_purges()` function) |
+| Backend tests | **287 passing** (was 271): 12 new hardening tests, plus 3 more endpoints in the cross-org attack suite (now 48) |
+| Frontend tests | **29 passing** (was 27) |
+| Frontend routes built | 26 (new: `/settings/organization`, `/settings/audit`) |
+
+### What you can do now
+
+- **Admins and owners can delete a candidate permanently**: resume files from the bucket first, then every linked record. The audit log notes that it happened, without personal details.
+- **Owners can set a retention period**; inactive candidates older than it are purged automatically every 6 hours.
+- **Audit log page** for admins and owners: role changes, deletions, resume access, stage moves, settings changes, AI actions.
+- **Rate limits**: uploads 30/min, AI actions 10/min, invitations 20/hour per person, with a clear "please wait N seconds" message (429).
+- **Real landing page**, loading skeletons on every main screen, and security headers on the API and the web app.
+- **One-command demo data** (`scripts/seed_demo_data.py`), **Docker image + Render blueprint** for deployment, an **end-to-end browser test**, and generated **schema and API reference docs**.
+
+### Files created
+
+| File | Lines | What's inside |
+|---|---|---|
+| `backend/migrations/versions/0006_retention.py` | 65 | `organizations.retention_days` (NULL = keep; 30–3650 enforced by the database) and `enqueue_retention_purges()`, a `SECURITY DEFINER` function that only queues one purge job per organization with a retention period. |
+| `backend/app/services/candidates/deletion.py` | 70 | Hard delete: **files first** (if storage fails, nothing is deleted), then the candidate row; foreign-key cascades remove documents, skills, applications, history, notes, matches, interview questions and embeddings. Audited with counts only. |
+| `backend/app/workers/tasks/purge_retention.py` | 62 | Deletes candidates created **and** last edited before the cutoff, with no stage change since (anyone active in a pipeline is kept); at most 200 per run; audited. |
+| `backend/app/api/rate_limit.py` | 60 | Per-user sliding-window limits as FastAPI dependencies (`limit_uploads`, `limit_ai`, `limit_invites`), 429 + `Retry-After`. In memory (one process); the daily org cap stays in the database. |
+| `backend/app/core/security_headers.py` | 37 | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; HSTS only in production. |
+| `backend/app/api/v1/audit.py`, `schemas/audit.py` | 67 / 24 | `GET /audit-logs` (admin): filter by action prefix, entity; **(timestamp, id) cursor** so events from the same request are never skipped between pages. |
+| `backend/tests/integration/test_hardening.py` | 394 | Deletion removes 8 tables' rows **and the file**; a storage failure deletes nothing; recruiter can't delete; retention validation, purge keeps active/new/other-org candidates; audit completeness, admin-only, gap-free pagination; AI/upload/invite limits (blocked calls never reach the AI); headers; **a full flow with PII and failures whose every log line is searched for personal data**; Sentry scrubbing. |
+| `backend/Dockerfile`, `.dockerignore` | 27 / 15 | Python 3.12 slim image, non-root user, runs `alembic upgrade head` then uvicorn. Built and smoke-tested locally (590 MB, no `.env`, no tests inside). |
+| `render.yaml` | 65 | Render Blueprint: `talentflow-api` (Docker, `/health` check) and `talentflow-web` (Node), with every secret marked "ask in the dashboard". |
+| `frontend/app/(app)/settings/organization/page.tsx` | 117 | Name + retention settings (owner-editable, others read-only). |
+| `frontend/app/(app)/settings/audit/page.tsx` | 116 | Audit table with filter and "Load older events" (cursor pagination). |
+| `frontend/components/candidates/delete-candidate.tsx` | 67 | Delete button + dialog that requires typing `DELETE`. |
+| `frontend/components/ui/skeleton.tsx` | 42 | `Skeleton`, `ListSkeleton`, `CardsSkeleton` with screen-reader status; used on 12 screens. |
+| `frontend/playwright.config.ts`, `tests/e2e/golden-path.spec.ts` | 25 / 82 | Golden path (sign in → job → upload → AI profile → match → stage → board) and an error-recovery test; runs against local or production; skipped without `E2E_EMAIL`/`E2E_PASSWORD`. |
+| `frontend/services/audit.ts` | 9 | Audit log API call. |
+| `scripts/seed_demo_data.py` | 268 | Demo organization through the real services: 3 jobs, 20 fictional candidates uploaded and AI-processed, pipeline moves following the human labels, notes, an interview kit, dates spread over 6 weeks. |
+| `scripts/gen_reference_docs.py` | 157 | Regenerates the two reference docs from the models and OpenAPI. |
+| `docs/database-schema.md`, `docs/api-design.md` | 390 / 152 | Generated references: every table/column with RLS notes; conventions, roles, every endpoint. |
+| `docs/deployment.md` | 136 | Production guide: Supabase project, migrations + app-role password, Render blueprint and secrets, Auth URLs, AI billing/budget, Sentry, verification, free-tier behaviour, troubleshooting. |
+
+Modified: all rate-limited routes, `candidates`/`organizations` APIs (delete, retention), `runner.py` (schedules retention purges every `RETENTION_CHECK_HOURS`), `logging.py` (`scrub_sentry_event`), `main.py` (security headers, Sentry `before_send`), sidebar (permission-aware: Audit log only for admins), 12 screens (skeletons), candidate page (delete), landing page (rewritten), `next.config.ts` (headers, no `X-Powered-By`), README (corrected setup and deployment, new docs).
+
+### How it was verified
+
+| Check | Result |
+|---|---|
+| Backend `pytest` / `ruff` / `mypy --strict app` | **287 passed** / clean / clean |
+| Migration `0006` applied, `alembic check` | no drift |
+| Cross-org attack suite incl. delete, audit log, retention | ✅ 48 endpoints, all 404, Org B unchanged |
+| Frontend `typecheck` / `lint` / `test` / `build` | clean / clean / **29 passed** / 26 routes |
+| Docker image | ✅ builds; app imports; runs as uid 10001 in `production` mode |
+| Demo data on your dev setup | ✅ 20/20 resumes parsed by Gemini, 21 applications across all 7 stages, 21 matches (9 strong, 9 moderate, 3 limited), embeddings, interview kit, 0 failed jobs |
+| Step 43 check: "`/audit-logs` shows them for admins only" | ✅ automated |
+| Step 44 check: "after deleting, the file is gone from the bucket" | ✅ automated (and the purge too) |
+| Step 45 check: "the limit returns 429 with a clear message" | ✅ automated |
+| Step 46 check: "logs contain no emails, phones, resume text" | ✅ automated, across a full flow including failures |
+| Step 47: E2E golden path | ⏳ written; runs once a test account exists (to-do step 5) |
+| Step 49: landing page | ✅ built; ⏳ a Lighthouse check on mobile is a quick manual step (Chrome DevTools → Lighthouse) |
+| Step 50: live URL over HTTPS | ⏳ your step (to-do 4) |
+| Step 52: acceptance tests A1–A11 on production, screenshots, video | ⏳ after deployment |
+
+### Decisions and issues fixed
+
+- **Files are deleted before rows:** otherwise a failure could leave a resume in the bucket with nothing pointing to it (an invisible privacy leak). The reverse failure is harmless and cleaned up by deleting again.
+- **Retention never deletes someone who is moving through a pipeline**, and it's opt-in per organization (30 days to 10 years).
+- **Cross-org scheduling stays safe:** like the queue claim, a single-purpose database function; the purge itself runs inside the organization under RLS.
+- **Rate limits per person, in memory:** right for one free-tier process; documented that several processes would need Redis. The daily per-organization AI cap is in the database, so it already works across processes.
+- **The frontend deploys as a Node web service, not a static site.** It has client-side dynamic routes and security headers, which a static export can't provide. The README said "static site"; corrected.
+- **Migrations run at container start** because Render's free plan has no pre-deploy step; a failed migration stops the deploy.
+- **Fixed during the week:**
+  - audit pagination by timestamp alone would have skipped events that share a timestamp (one request = one timestamp) → `(timestamp, id)` cursor, tested.
+  - the README claimed `docker compose up --build` runs the whole app (it only runs the database), put `.env` in the wrong folder, and called the frontend a static site; all corrected.
+  - my first landing-page footer mentioned a feedback link that doesn't exist; removed.
+  - Sentry 3 no longer accepts `send_default_pii`; scrubbing uses `before_send` instead.
+- **Honest limits:** migrations have only run on plain PostgreSQL, not yet on a Supabase project (the deployment guide has a troubleshooting row for that); the E2E test hasn't run yet because it needs a verified test account.
+
+### Open items
+
+See **"Your to-do list"** at the top: commit Week 4, look at the demo organization, deploy with `docs/deployment.md`, run the E2E test on the live site, and record screenshots + the demo video.
+

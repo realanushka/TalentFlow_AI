@@ -14,6 +14,8 @@ import { StageHistory } from "@/components/pipeline/stage-history";
 import { StageSelect } from "@/components/pipeline/stage-mover";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardsSkeleton } from "@/components/ui/skeleton";
+import { DeleteCandidate } from "@/components/candidates/delete-candidate";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { createApplication } from "@/services/applications";
@@ -41,7 +43,7 @@ function CandidateProfile() {
     void queryClient.invalidateQueries({ queryKey: ["board"] });
   };
 
-  if (candidate.isLoading) return <FullPageMessage>Loading candidate…</FullPageMessage>;
+  if (candidate.isLoading) return <CardsSkeleton cards={3} label="Loading candidate" />;
   if (candidate.error) return <ErrorState message={errorMessage(candidate.error)} onRetry={() => candidate.refetch()} />;
   if (!candidate.data) return null;
   const c = candidate.data;
@@ -51,6 +53,7 @@ function CandidateProfile() {
       <PageHeader
         title={c.display_name}
         description={c.profile.headline.value ? String(c.profile.headline.value) : c.email}
+        actions={can("candidates:delete") ? <DeleteCandidate candidateId={c.id} name={c.display_name} /> : undefined}
       />
 
       <div className="grid gap-6 md:grid-cols-3">

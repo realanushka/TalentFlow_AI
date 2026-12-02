@@ -20,6 +20,7 @@ PARSE_DOCUMENT = "parse_document"
 EMBED_CANDIDATE = "embed_candidate"
 EMBED_JOB = "embed_job"
 COMPUTE_MATCH = "compute_match"
+PURGE_RETENTION = "purge_retention"
 
 
 async def refresh_candidate(

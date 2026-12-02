@@ -118,31 +118,24 @@ talentflow-ai/
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22+
 - Python 3.12+
 - Docker & Docker Compose
 - A [Supabase](https://supabase.com) project (Auth + Storage), with a private bucket named `resumes`
-- An API key for your chosen LLM / embedding provider
+- A Google Gemini API key (https://aistudio.google.com/apikey), optional: without it AI features are off
 
 ### 1. Clone and configure
 
 ```bash
 git clone https://github.com/<your-username>/talentflow-ai.git
 cd talentflow-ai
-cp .env.example .env              # fill in values (see below)
+cp .env.example backend/.env      # fill in values (see below)
+# frontend/.env.local: NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
 ```
 
-### 2. Run with Docker
+### 2. Run the services
 
-```bash
-docker compose up --build
-```
-
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8000
-- API docs: http://localhost:8000/docs
-
-### 3. Or run services manually
+Docker Compose runs the database; the API and web app run directly for fast reloads.
 
 ```bash
 # Database
@@ -163,11 +156,18 @@ npm install
 npm run dev
 ```
 
-### 4. Seed demo data (synthetic only)
+- Frontend: http://localhost:3000 · Backend: http://localhost:8000 · API docs: http://localhost:8000/docs
+
+### 3. Seed demo data (synthetic only)
+
+Sign in to the app once, then (from the project root, venv active):
 
 ```bash
-python scripts/seed_demo_data.py
+python scripts/seed_demo_data.py --owner-email you@example.com
 ```
+
+This creates a demo organization with 3 jobs and 20 fictional candidates processed by the real
+pipeline (AI parsing, matching), spread across pipeline stages over the last six weeks.
 
 ## Environment variables
 
@@ -223,7 +223,8 @@ pytest tests/tenancy         # cross-organization isolation suite (uses a separa
 # Frontend
 cd frontend
 npm run test                 # unit (Vitest)
-npm run test:e2e             # end-to-end (Playwright)
+npm run test:e2e             # end-to-end golden path (Playwright) against a running stack;
+                             # needs E2E_EMAIL / E2E_PASSWORD of a verified test account
 
 # AI (run from the project root)
 python scripts/check_ai.py           # verify the provider key: one real extraction + embedding
@@ -235,10 +236,12 @@ python scripts/eval_parsing.py       # extraction precision/recall (calls the re
 
 | Component | Provider |
 |---|---|
-| Frontend | Render Static Site |
-| Backend | Render Web Service (Docker) |
+| Frontend | Render Web Service (Node, `next start`) |
+| Backend | Render Web Service (Docker: migrations, then API and worker) |
 | Database / Auth / Storage | Supabase (Postgres + pgvector, Auth, private Storage) |
 | CI | GitHub Actions |
+
+Everything is described in [`render.yaml`](render.yaml); the step-by-step guide (production Supabase project, secrets, verification) is [`docs/deployment.md`](docs/deployment.md).
 
 Free-tier notes: the backend sleeps when idle, so the first request after a break is slow. Supabase projects pause after a period of inactivity. Background jobs resume on wake because the queue lives in Postgres. Check provider pricing and terms (including commercial-use rules) before deploying.
 
@@ -252,7 +255,10 @@ Free-tier notes: the backend sleeps when idle, so the first request after a brea
 - Rate limiting on upload, AI and invitation endpoints
 - No resumes, tokens or contact details in logs
 - Audit log for sensitive actions
-- Candidate deletion removes the database records, embeddings, match results, and stored files
+- Candidate deletion removes the database records, embeddings, match results, and stored files (files first, so nothing is orphaned in the bucket)
+- Optional per-organization retention period: inactive candidates are purged automatically
+- Security headers (HSTS in production, `nosniff`, frame denial); the API container runs as a non-root user
+- Error reports (Sentry) are scrubbed of emails, phones, request bodies and auth headers
 
 ## Responsible AI
 
@@ -291,8 +297,9 @@ Free-tier notes: the backend sleeps when idle, so the first request after a brea
 | [`details.md`](details.md) | Product and technical specification |
 | [`docs/architecture.md`](docs/architecture.md) | System design, modules, data model, tenancy, AI pipelines |
 | [`docs/execution-plan.md`](docs/execution-plan.md) | Phased build plan, acceptance tests, risks |
-| `docs/database-schema.md` | Column-level schema _(to be written in Phase 0)_ |
-| `docs/api-design.md` | Endpoint contracts _(to be written in Phase 0)_ |
+| [`docs/database-schema.md`](docs/database-schema.md) | Every table and column, RLS notes (generated from the models) |
+| [`docs/api-design.md`](docs/api-design.md) | Conventions, permissions, every endpoint (generated from OpenAPI) |
+| [`docs/deployment.md`](docs/deployment.md) | Production setup on Render + Supabase, verification, troubleshooting |
 | [`docs/matching-methodology.md`](docs/matching-methodology.md) | Scoring formula, evaluation results, limitations |
 
 ## License

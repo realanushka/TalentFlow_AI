@@ -62,6 +62,27 @@ async def rename(session: AsyncSession, ctx: TenantContext, name: str) -> Organi
     return org
 
 
+async def update_settings(
+    session: AsyncSession, ctx: TenantContext, changes: dict[str, object]
+) -> Organization:
+    org = await get_current(session, ctx)
+    if "name" in changes:
+        org = await rename(session, ctx, str(changes["name"]))
+    if "retention_days" in changes and changes["retention_days"] != org.retention_days:
+        previous = org.retention_days
+        org.retention_days = changes["retention_days"]  # type: ignore[assignment]
+        await session.flush()
+        await record(
+            session,
+            ctx,
+            "organization.retention_changed",
+            "organization",
+            org.id,
+            {"from_days": previous, "to_days": org.retention_days},
+        )
+    return org
+
+
 async def list_members(session: AsyncSession, ctx: TenantContext) -> list[MemberRead]:
     rows = await MembershipRepository(session, ctx).list_with_users()
     return [

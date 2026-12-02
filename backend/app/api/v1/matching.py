@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.api.deps import DbSession, require_permission
+from app.api.rate_limit import limit_ai
 from app.core.permissions import Permission
 from app.core.tenancy import TenantContext
 from app.models.match_result import MatchResult
@@ -49,7 +50,11 @@ async def get_match(application_id: uuid.UUID, db: DbSession, ctx: CanRead) -> M
     )
 
 
-@router.post("/applications/{application_id}/match", response_model=MatchStatus)
+@router.post(
+    "/applications/{application_id}/match",
+    response_model=MatchStatus,
+    dependencies=[Depends(limit_ai)],
+)
 async def refresh_match(application_id: uuid.UUID, db: DbSession, ctx: CanWrite) -> MatchStatus:
     """Recompute now from the current profile and job (scoring is local and fast)."""
     match = await matching_service.compute_match(db, ctx, application_id)

@@ -7,6 +7,7 @@ import { ComponentBars } from "@/components/matching/component-bars";
 import { ScoreBand } from "@/components/matching/score-band";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardsSkeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
 import { getMatch, refreshMatch } from "@/services/matching";
 import type { Match, SkillEvidence } from "@/services/types";
@@ -43,7 +44,7 @@ export function MatchView({ applicationId, canRefresh }: { applicationId: string
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {match.isLoading && <p className="text-sm text-muted-foreground">Loading match…</p>}
+        {match.isLoading && <CardsSkeleton cards={1} label="Loading match" />}
         {match.error && <p role="alert" className="text-sm text-destructive">{errorMessage(match.error)}</p>}
         {refresh.error && <p role="alert" className="text-sm text-destructive">{errorMessage(refresh.error)}</p>}
         {match.data?.status === "pending" && (

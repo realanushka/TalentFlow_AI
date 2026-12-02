@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
 import { useOrg } from "@/lib/org-context";
 import {
@@ -145,7 +146,7 @@ export default function TeamPage() {
           {members.error ? (
             <ErrorState message={errorMessage(members.error)} onRetry={() => members.refetch()} />
           ) : members.isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <ListSkeleton rows={3} label="Loading team" />
           ) : (
             <ul className="divide-y">
               {members.data?.map((m) => {

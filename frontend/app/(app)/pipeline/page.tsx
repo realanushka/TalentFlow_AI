@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { ErrorState } from "@/components/layout/states";
 import { ScoreBand } from "@/components/matching/score-band";
 import { useStageMove } from "@/components/pipeline/stage-mover";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { STAGE_LABELS, allowedNextStages } from "@/lib/constants";
@@ -70,7 +71,7 @@ export default function PipelinePage() {
       {board.error ? (
         <ErrorState message={errorMessage(board.error)} onRetry={() => board.refetch()} />
       ) : board.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading pipeline…</p>
+        <ListSkeleton rows={4} label="Loading pipeline" />
       ) : (
         <div className="flex gap-3 overflow-x-auto pb-4">
           {board.data?.columns.map((col) => {

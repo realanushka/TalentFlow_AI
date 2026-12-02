@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.deps import DbSession, require_permission
+from app.api.rate_limit import limit_ai
 from app.core.errors import BadRequest
 from app.core.permissions import Permission
 from app.core.tenancy import TenantContext
@@ -73,7 +74,11 @@ def _suggestion(s: CriteriaSuggestion) -> CriteriaSuggestionRead:
     )
 
 
-@router.post("/criteria/extract", response_model=CriteriaSuggestionRead)
+@router.post(
+    "/criteria/extract",
+    response_model=CriteriaSuggestionRead,
+    dependencies=[Depends(limit_ai)],
+)
 async def extract_criteria_from_text(
     body: CriteriaExtractRequest, db: DbSession, ctx: CanWrite
 ) -> CriteriaSuggestionRead:
@@ -137,7 +142,11 @@ async def restore_job(job_id: uuid.UUID, db: DbSession, ctx: CanWrite) -> JobRea
     return await _read(db, ctx, await job_service.set_archived(db, ctx, job_id, False))
 
 
-@router.post("/{job_id}/criteria/extract", response_model=CriteriaSuggestionRead)
+@router.post(
+    "/{job_id}/criteria/extract",
+    response_model=CriteriaSuggestionRead,
+    dependencies=[Depends(limit_ai)],
+)
 async def extract_criteria(
     job_id: uuid.UUID, db: DbSession, ctx: CanWrite
 ) -> CriteriaSuggestionRead:

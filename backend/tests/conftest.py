@@ -30,6 +30,7 @@ os.environ["SUPABASE_JWKS_URL"] = "https://test-project.supabase.co/auth/v1/.wel
 os.environ["FRONTEND_URL"] = "http://frontend.test"
 os.environ["WORKER_ENABLED"] = "false"  # tests drive the worker with run_once()
 os.environ["WORKER_RETRY_BASE_SECONDS"] = "0"
+os.environ["RATE_LIMIT_ENABLED"] = "false"  # tests/integration/test_hardening.py turns it on
 # Never call a real AI provider from tests, whatever backend/.env says.
 for _key in ("LLM_PROVIDER", "LLM_API_KEY", "EMBEDDING_PROVIDER", "EMBEDDING_API_KEY"):
     os.environ[_key] = ""
@@ -127,6 +128,15 @@ def storage() -> Iterator[InMemoryStorage]:
     set_storage(fake)
     yield fake
     set_storage(None)
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits() -> Iterator[None]:
+    from app.api import rate_limit
+
+    rate_limit.reset()
+    yield
+    rate_limit.reset()
 
 
 @pytest.fixture(autouse=True)

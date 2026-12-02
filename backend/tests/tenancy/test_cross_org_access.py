@@ -139,6 +139,10 @@ ENDPOINTS: list[tuple[str, str, dict[str, Any] | None]] = [
     ("POST", "/api/v1/interview-questions/{b_question}/approve", {"approved": False}),
     ("DELETE", "/api/v1/interview-questions/{b_question}", None),
     ("GET", "/api/v1/analytics/overview", None),
+    # Week 4: deletion, audit log, retention setting
+    ("DELETE", "/api/v1/candidates/{b_candidate}", None),
+    ("GET", "/api/v1/audit-logs", None),
+    ("PATCH", "/api/v1/organizations/current", {"retention_days": 30}),
     # notifications
     ("GET", "/api/v1/notifications", None),
     ("POST", "/api/v1/notifications/{b_notification}/read", None),
@@ -213,9 +217,10 @@ async def test_org_b_is_unchanged_after_attacks(client: AsyncClient, world: Worl
             json=_fill(body, world.ids),
             headers=world.a.headers(world.org_b),
         )
-    assert (await client.get("/api/v1/organizations/current", headers=hb)).json()["name"] == (
-        "Org B Talent"
-    )
+    org = (await client.get("/api/v1/organizations/current", headers=hb)).json()
+    assert (org["name"], org["retention_days"]) == ("Org B Talent", None)
+    r = await client.get(f"/api/v1/candidates/{world.ids['b_candidate']}", headers=hb)
+    assert r.status_code == 200  # not deleted
     job = (await client.get(f"/api/v1/jobs/{world.ids['b_job']}", headers=hb)).json()
     assert (job["title"], job["status"], job["archived_at"]) == ("Backend Engineer", "draft", None)
     app = (

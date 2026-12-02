@@ -10,7 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_error_handlers
-from app.core.logging import RequestContextMiddleware, setup_logging
+from app.core.logging import RequestContextMiddleware, scrub_sentry_event, setup_logging
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.schemas.common import Problem
 from app.workers.runner import Worker
 
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
             dsn=settings.SENTRY_DSN,
             environment=settings.ENVIRONMENT,
             traces_sample_rate=0.1,
+            before_send=scrub_sentry_event,  # type: ignore[arg-type]
             # No user info, request bodies, SQL parameters or local variables
             # (locals may hold resume text or tokens).
             data_collection={
@@ -66,6 +68,7 @@ def create_app() -> FastAPI:
         expose_headers=["X-Request-ID"],
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     register_error_handlers(app)
 
     @app.get("/health", tags=["health"])

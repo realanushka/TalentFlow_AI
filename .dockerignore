@@ -1,0 +1,15 @@
+# Keep secrets, local environments and bulky folders out of Docker builds.
+**/.env
+**/.env.*
+!.env.example
+venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+frontend/
+scripts/
+docs/
+.git/
+.github/
+backend/tests/

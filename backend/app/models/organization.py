@@ -3,7 +3,17 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, UniqueConstraint, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,9 +32,17 @@ role_type = Enum(
 
 class Organization(UUIDPrimaryKey, Timestamps, Base):
     __tablename__ = "organizations"
+    __table_args__ = (
+        CheckConstraint(
+            "retention_days IS NULL OR retention_days BETWEEN 30 AND 3650",
+            name="retention_days_range",
+        ),
+    )
 
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
+    # Candidates older than this are deleted automatically (NULL = keep until deleted).
+    retention_days: Mapped[int | None] = mapped_column(Integer)
 
 
 class Membership(UUIDPrimaryKey, Timestamps, OrgOwned, Base):

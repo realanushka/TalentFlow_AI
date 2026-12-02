@@ -7,6 +7,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/common/page-header";
 import { ErrorState } from "@/components/layout/states";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
 import { STAGE_LABELS } from "@/lib/constants";
 import { getAnalyticsOverview } from "@/services/analytics";
@@ -56,7 +57,7 @@ export default function AnalyticsPage() {
             : undefined
         }
       />
-      {overview.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+      {overview.isLoading && <ListSkeleton rows={4} label="Loading analytics" />}
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

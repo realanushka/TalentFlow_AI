@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/common/page-header";
 import { JobForm } from "@/components/jobs/job-form";
 import { ErrorState, FullPageMessage } from "@/components/layout/states";
+import { CardsSkeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
 import { getJob, updateJob } from "@/services/jobs";
 import type { JobCreate } from "@/services/types";
@@ -25,7 +26,7 @@ function EditJob() {
     },
   });
 
-  if (job.isLoading) return <FullPageMessage>Loading job…</FullPageMessage>;
+  if (job.isLoading) return <CardsSkeleton cards={1} label="Loading job" />;
   if (job.error) return <ErrorState message={errorMessage(job.error)} onRetry={() => job.refetch()} />;
   if (!job.data) return null;
 

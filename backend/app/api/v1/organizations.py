@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.deps import CurrentUser, DbSession, Tenant, require_permission
+from app.api.rate_limit import limit_invites
 from app.core.permissions import Permission
 from app.core.tenancy import TenantContext
 from app.schemas.organization import (
@@ -44,7 +45,8 @@ async def get_current_organization(db: DbSession, ctx: Tenant) -> OrganizationRe
 async def update_current_organization(
     body: OrganizationUpdate, db: DbSession, ctx: CanManageOrg
 ) -> OrganizationRead:
-    return OrganizationRead.model_validate(await org_service.rename(db, ctx, body.name))
+    changes = body.model_dump(exclude_unset=True)
+    return OrganizationRead.model_validate(await org_service.update_settings(db, ctx, changes))
 
 
 @router.get("/members", response_model=list[MemberRead])
@@ -65,7 +67,12 @@ async def remove_member(user_id: uuid.UUID, db: DbSession, ctx: CanManageMembers
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/invitations", response_model=InvitationCreated, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/invitations",
+    response_model=InvitationCreated,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_invites)],
+)
 async def create_invitation(
     body: InvitationCreate, db: DbSession, ctx: CanManageMembers
 ) -> InvitationCreated:

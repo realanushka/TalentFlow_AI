@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api-client";
 import { addQuestion, approveQuestion, deleteQuestion, generateKit, getKit, updateQuestion } from "@/services/interviews";
 import type { InterviewKit as Kit, InterviewQuestion } from "@/services/types";
@@ -53,7 +54,7 @@ export function InterviewKit({ applicationId, canEdit }: { applicationId: string
         )}
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        {kit.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {kit.isLoading && <ListSkeleton rows={3} label="Loading interview kit" />}
         {(kit.error || generate.error) && (
           <p role="alert" className="text-sm text-destructive">{errorMessage(kit.error ?? generate.error)}</p>
         )}

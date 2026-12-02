@@ -54,6 +54,14 @@ class Settings(BaseSettings):
     WORKER_ENABLED: bool = True
     WORKER_POLL_SECONDS: float = 2.0
     WORKER_RETRY_BASE_SECONDS: float = 10.0  # retry delays: 10s, 20s, 40s...
+    # How often the worker queues retention purges for organizations that set a period.
+    RETENTION_CHECK_HOURS: float = 6.0
+
+    # Rate limits (per user, per process). Off in tests except where a test turns them on.
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_UPLOADS_PER_MINUTE: int = 30
+    RATE_LIMIT_AI_PER_MINUTE: int = 10
+    RATE_LIMIT_INVITES_PER_HOUR: int = 20
 
     # HTTP / monitoring
     CORS_ORIGINS: str = "http://localhost:3000"  # comma-separated

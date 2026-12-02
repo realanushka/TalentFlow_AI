@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.deps import DbSession, require_permission
+from app.api.rate_limit import limit_ai
 from app.core.permissions import Permission
 from app.core.tenancy import TenantContext
 from app.models.interview import InterviewQuestion
@@ -61,7 +62,11 @@ async def get_kit(application_id: uuid.UUID, db: DbSession, ctx: CanRead) -> Int
     return _kit(application_id, await interview_service.get_kit(db, ctx, application_id))
 
 
-@router.post("/applications/{application_id}/interview-questions", response_model=InterviewKitRead)
+@router.post(
+    "/applications/{application_id}/interview-questions",
+    response_model=InterviewKitRead,
+    dependencies=[Depends(limit_ai)],
+)
 async def generate_questions(
     application_id: uuid.UUID, db: DbSession, ctx: CanWrite
 ) -> InterviewKitRead:
