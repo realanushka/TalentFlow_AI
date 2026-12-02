@@ -1,0 +1,11 @@
+MARCUS LEE
+marcus.lee@example.com · Remote
+Backend Engineer focused on distributed systems.
+Technical skills: Go, gRPC, PostgreSQL, Docker, Kubernetes, GCP
+Work history
+Backend Engineer — Fabrikam Cloud — 2021 to Present
+  • Built REST APIs and gRPC services in Go for a multi-tenant billing platform
+  • Ran PostgreSQL clusters on GCP with Kubernetes
+Junior Developer — Tailspin Toys Online — 2019 to 2021
+  • Maintained internal tools and Docker-based CI pipelines
+Education: BSc Software Engineering, 2019

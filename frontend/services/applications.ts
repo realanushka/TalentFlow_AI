@@ -11,10 +11,11 @@ import type {
 export const createApplication = (jobId: string, candidateId: string) =>
   api<Application>("/applications", { method: "POST", body: { job_id: jobId, candidate_id: candidateId } });
 
-export function listApplications(filters: { jobId?: string; candidateId?: string } = {}) {
+export function listApplications(filters: { jobId?: string; candidateId?: string; stage?: PipelineStage } = {}) {
   const params = new URLSearchParams();
   if (filters.jobId) params.set("job_id", filters.jobId);
   if (filters.candidateId) params.set("candidate_id", filters.candidateId);
+  if (filters.stage) params.set("stage", filters.stage);
   const qs = params.toString();
   return api<Application[]>(`/applications${qs ? `?${qs}` : ""}`);
 }

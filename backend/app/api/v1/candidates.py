@@ -13,11 +13,16 @@ from app.schemas.candidate import (
     CandidateApplication,
     CandidateCreate,
     CandidateListItem,
+    CandidateProfile,
     CandidateRead,
     CandidateUpdate,
     DocumentSummary,
+    ExtractionInfo,
+    ProfileField,
+    ProfileSkill,
 )
 from app.services.candidates import service as candidate_service
+from app.services.candidates.profile import SCALAR_FIELDS, EffectiveProfile, effective_profile
 from app.services.candidates.service import display_name
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
@@ -38,9 +43,51 @@ def document_summary(doc: Document) -> DocumentSummary:
     )
 
 
+def _profile(profile: EffectiveProfile, meta: dict[str, object]) -> CandidateProfile:
+    fields = {
+        name: ProfileField(
+            value=f.value,
+            source=f.source,  # type: ignore[arg-type]
+            evidence=f.evidence,
+            confidence=f.confidence,
+            flagged=f.flagged,
+        )
+        for name, f in profile.fields.items()
+        if name in SCALAR_FIELDS
+    }
+    return CandidateProfile(
+        **fields,
+        experience_reasoning=profile.experience_reasoning,
+        skills=[
+            ProfileSkill(
+                name=s.name,
+                source=s.source,
+                evidence=s.evidence,
+                confidence=s.confidence,
+                flagged=s.flagged,
+            )
+            for s in profile.skills
+        ],
+        skills_source=profile.skills_source,
+        work_history=profile.work_history,
+        education=profile.education,
+        projects=profile.projects,
+        certifications=profile.certifications,
+        extraction=ExtractionInfo(
+            status=meta.get("status"),  # type: ignore[arg-type]
+            prompt_version=meta.get("prompt_version"),  # type: ignore[arg-type]
+            model_version=meta.get("model_version"),  # type: ignore[arg-type]
+            flagged_count=int(meta.get("flagged_count") or 0),  # type: ignore[call-overload]
+            parsed_at=meta.get("parsed_at"),  # type: ignore[arg-type]
+            email_conflict=bool(meta.get("email_conflict")),
+        ),
+    )
+
+
 async def _read(db: DbSession, ctx: TenantContext, candidate_id: uuid.UUID) -> CandidateRead:
     detail = await candidate_service.get_detail(db, ctx, candidate_id)
     c = detail.candidate
+    profile = effective_profile(c, detail.skills)
     return CandidateRead(
         id=c.id,
         display_name=display_name(c, detail.documents[0] if detail.documents else None),
@@ -49,7 +96,7 @@ async def _read(db: DbSession, ctx: TenantContext, candidate_id: uuid.UUID) -> C
         phone=c.phone,
         created_at=c.created_at,
         updated_at=c.updated_at,
-        skills=[s.skill for s in detail.skills],
+        skills=[s.name for s in profile.usable_skills()],
         documents=[document_summary(d) for d in detail.documents],
         applications=[
             CandidateApplication(
@@ -62,6 +109,7 @@ async def _read(db: DbSession, ctx: TenantContext, candidate_id: uuid.UUID) -> C
             for r in detail.applications
         ],
         extracted_text=detail.extracted_text,
+        profile=_profile(profile, c.extraction_meta or {}),
     )
 
 
@@ -111,7 +159,7 @@ async def get_candidate(candidate_id: uuid.UUID, db: DbSession, ctx: CanRead) ->
 async def update_candidate(
     candidate_id: uuid.UUID, body: CandidateUpdate, db: DbSession, ctx: CanWrite
 ) -> CandidateRead:
-    changes = body.model_dump(exclude_unset=True)
-    if changes:
-        await candidate_service.update_candidate(db, ctx, candidate_id, changes)
+    corrections = body.model_dump(exclude_unset=True, exclude={"reset"})
+    if corrections or body.reset:
+        await candidate_service.update_candidate(db, ctx, candidate_id, corrections, body.reset)
     return await _read(db, ctx, candidate_id)

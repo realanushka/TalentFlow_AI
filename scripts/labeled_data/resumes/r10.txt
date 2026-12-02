@@ -1,0 +1,7 @@
+Fatima Zahra
+Frontend Engineer · fatima.zahra@example.com · Casablanca
+Skills: Angular, TypeScript, RxJS, SCSS/CSS, JavaScript
+Experience
+Frontend Engineer, Trey Research (2020 - Present)
+- Built Angular and TypeScript dashboards; state management with RxJS
+- Maintained JavaScript widgets and CSS design tokens

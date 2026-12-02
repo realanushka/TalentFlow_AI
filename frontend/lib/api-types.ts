@@ -192,6 +192,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/criteria/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract Criteria From Text
+         * @description AI suggestions for required/preferred skills and experience from pasted text.
+         */
+        post: operations["extract_criteria_from_text_api_v1_jobs_criteria_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -276,6 +296,26 @@ export interface paths {
         put?: never;
         /** Restore Job */
         post: operations["restore_job_api_v1_jobs__job_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}/criteria/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract Criteria
+         * @description AI suggestions from the saved job description. Confirm them with PATCH /jobs/{id}.
+         */
+        post: operations["extract_criteria_api_v1_jobs__job_id__criteria_extract_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -557,10 +597,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/applications/{application_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Match */
+        get: operations["get_match_api_v1_applications__application_id__match_get"];
+        put?: never;
+        /**
+         * Refresh Match
+         * @description Recompute now from the current profile and job (scoring is local and fast).
+         */
+        post: operations["refresh_match_api_v1_applications__application_id__match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/interview-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kit */
+        get: operations["get_kit_api_v1_applications__application_id__interview_questions_get"];
+        put?: never;
+        /**
+         * Generate Questions
+         * @description AI suggestions (drafts). Replaces earlier unapproved, unedited AI drafts only.
+         */
+        post: operations["generate_questions_api_v1_applications__application_id__interview_questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/interview-questions/custom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Question */
+        post: operations["add_question_api_v1_applications__application_id__interview_questions_custom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/interview-questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Question */
+        delete: operations["delete_question_api_v1_interview_questions__question_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Question
+         * @description Edits clear the approval: an edited question must be approved again.
+         */
+        patch: operations["update_question_api_v1_interview_questions__question_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/interview-questions/{question_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Question */
+        post: operations["approve_question_api_v1_interview_questions__question_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_analytics_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalyticsOverview */
+        AnalyticsOverview: {
+            /** Metrics */
+            metrics: components["schemas"]["MetricRead"][];
+            /** By Stage */
+            by_stage: components["schemas"]["StageCount"][];
+            /** Per Job */
+            per_job: components["schemas"]["JobCount"][];
+            /** Time In Stage */
+            time_in_stage: components["schemas"]["StageTimeRead"][];
+            /** Time In Stage Definition */
+            time_in_stage_definition: string;
+            /** Min Sample Size */
+            min_sample_size: number;
+        };
         /** ApplicationCreate */
         ApplicationCreate: {
             /**
@@ -606,6 +775,10 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Match Score */
+            match_score?: number | null;
+            /** Match Band */
+            match_band?: string | null;
         };
         /** Board */
         Board: {
@@ -639,6 +812,10 @@ export interface components {
              * Format: date-time
              */
             stage_changed_at: string;
+            /** Match Score */
+            match_score?: number | null;
+            /** Match Band */
+            match_band?: string | null;
         };
         /** BoardColumn */
         BoardColumn: {
@@ -713,6 +890,38 @@ export interface components {
             /** Application Count */
             application_count: number;
         };
+        /** CandidateProfile */
+        CandidateProfile: {
+            full_name: components["schemas"]["ProfileField"];
+            email: components["schemas"]["ProfileField"];
+            phone: components["schemas"]["ProfileField"];
+            location: components["schemas"]["ProfileField"];
+            headline: components["schemas"]["ProfileField"];
+            total_experience_years: components["schemas"]["ProfileField"];
+            /** Experience Reasoning */
+            experience_reasoning: string | null;
+            /** Skills */
+            skills: components["schemas"]["ProfileSkill"][];
+            /** Skills Source */
+            skills_source: string | null;
+            /** Work History */
+            work_history: {
+                [key: string]: unknown;
+            }[];
+            /** Education */
+            education: {
+                [key: string]: unknown;
+            }[];
+            /** Projects */
+            projects: {
+                [key: string]: unknown;
+            }[];
+            /** Certifications */
+            certifications: {
+                [key: string]: unknown;
+            }[];
+            extraction: components["schemas"]["ExtractionInfo"];
+        };
         /** CandidateRead */
         CandidateRead: {
             /**
@@ -746,10 +955,13 @@ export interface components {
             applications: components["schemas"]["CandidateApplication"][];
             /** Extracted Text */
             extracted_text: string | null;
+            profile: components["schemas"]["CandidateProfile"];
         };
         /**
          * CandidateUpdate
-         * @description Contact details. Week 3 adds corrections to AI-extracted fields.
+         * @description Recruiter corrections. Only the fields you send change; they are stored as verified
+         *     values that always win over AI-extracted ones. `reset` removes a correction so the
+         *     extracted value is shown again.
          */
         CandidateUpdate: {
             /** Full Name */
@@ -758,6 +970,53 @@ export interface components {
             email?: string | null;
             /** Phone */
             phone?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Headline */
+            headline?: string | null;
+            /** Total Experience Years */
+            total_experience_years?: number | null;
+            /** Skills */
+            skills?: string[] | null;
+            /** Reset */
+            reset?: ("full_name" | "email" | "phone" | "location" | "headline" | "total_experience_years" | "skills")[];
+        };
+        /** CompetencyGroupRead */
+        CompetencyGroupRead: {
+            /** Competency */
+            competency: string;
+            /** Questions */
+            questions: components["schemas"]["QuestionRead"][];
+        };
+        /**
+         * CriteriaExtractRequest
+         * @description For a job that isn't saved yet (new-job form): send the text directly.
+         */
+        CriteriaExtractRequest: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+        };
+        /**
+         * CriteriaSuggestionRead
+         * @description AI suggestions only. Nothing is saved until the recruiter saves the job.
+         */
+        CriteriaSuggestionRead: {
+            /** Required Skills */
+            required_skills: components["schemas"]["SuggestedSkillOut"][];
+            /** Preferred Skills */
+            preferred_skills: components["schemas"]["SuggestedSkillOut"][];
+            /** Experience Min */
+            experience_min: number | null;
+            /** Experience Max */
+            experience_max: number | null;
+            /** Domain */
+            domain: string | null;
+            /** Prompt Version */
+            prompt_version: string;
+            /** Model Version */
+            model_version: string;
         };
         /**
          * DocumentStatus
@@ -827,6 +1086,43 @@ export interface components {
          * @enum {string}
          */
         EmploymentType: "full_time" | "part_time" | "contract" | "internship" | "temporary";
+        /** ExtractionInfo */
+        ExtractionInfo: {
+            /** Status */
+            status: string | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /** Model Version */
+            model_version: string | null;
+            /** Flagged Count */
+            flagged_count: number;
+            /** Parsed At */
+            parsed_at: string | null;
+            /** Email Conflict */
+            email_conflict: boolean;
+        };
+        /** InterviewKitRead */
+        InterviewKitRead: {
+            /**
+             * Application Id
+             * Format: uuid
+             */
+            application_id: string;
+            /** Candidate Summary */
+            candidate_summary: string | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /** Model Version */
+            model_version: string | null;
+            /** Generated At */
+            generated_at: string | null;
+            /** Approved Count */
+            approved_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Groups */
+            groups: components["schemas"]["CompetencyGroupRead"][];
+        };
         /** InvitationCreate */
         InvitationCreate: {
             /**
@@ -891,6 +1187,15 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** JobCount */
+        JobCount: {
+            /** Job Id */
+            job_id: string;
+            /** Title */
+            title: string;
+            /** Count */
+            count: number;
         };
         /** JobCreate */
         JobCreate: {
@@ -1012,6 +1317,84 @@ export interface components {
             /** Preferred Skills */
             preferred_skills?: string[] | null;
         };
+        /** MatchComponent */
+        MatchComponent: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score: number | null;
+            /** Weight */
+            weight: number;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+        };
+        /** MatchRead */
+        MatchRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Application Id
+             * Format: uuid
+             */
+            application_id: string;
+            /** Score */
+            score: number;
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "strong" | "moderate" | "limited" | "insufficient";
+            /** Summary */
+            summary: string;
+            /** Components */
+            components: components["schemas"]["MatchComponent"][];
+            /** Matched Required */
+            matched_required: components["schemas"]["SkillEvidence"][];
+            /** Missing Required */
+            missing_required: string[];
+            /** Matched Preferred */
+            matched_preferred: components["schemas"]["SkillEvidence"][];
+            /** Missing Preferred */
+            missing_preferred: string[];
+            /** Experience */
+            experience: {
+                [key: string]: unknown;
+            };
+            /** Uncertain */
+            uncertain: string[];
+            /** Disclaimer */
+            disclaimer: string;
+            /** Scoring Version */
+            scoring_version: string;
+            /** Model Version */
+            model_version: string | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * MatchStatus
+         * @description `pending`: no result yet (it is computed in the background after uploads/changes).
+         */
+        MatchStatus: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "pending";
+            match: components["schemas"]["MatchRead"] | null;
+        };
         /** MeResponse */
         MeResponse: {
             /**
@@ -1056,6 +1439,23 @@ export interface components {
             /** Organization Slug */
             organization_slug: string;
             role: components["schemas"]["Role"];
+        };
+        /** MetricRead */
+        MetricRead: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** Definition */
+            definition: string;
+            /** Value */
+            value: number | null;
+            /** Sample Size */
+            sample_size: number | null;
+            /** Insufficient Data */
+            insufficient_data: boolean;
         };
         /** NoteCreate */
         NoteCreate: {
@@ -1178,6 +1578,88 @@ export interface components {
                 [key: string]: unknown;
             }[] | null;
         };
+        /** ProfileField */
+        ProfileField: {
+            /** Value */
+            value: string | number | null;
+            /** Source */
+            source: ("extracted" | "recruiter") | null;
+            /** Evidence */
+            evidence: string | null;
+            /** Confidence */
+            confidence: string | null;
+            /** Flagged */
+            flagged: boolean;
+        };
+        /** ProfileSkill */
+        ProfileSkill: {
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /** Evidence */
+            evidence: string | null;
+            /** Confidence */
+            confidence: string | null;
+            /** Flagged */
+            flagged: boolean;
+        };
+        /** QuestionApprove */
+        QuestionApprove: {
+            /**
+             * Approved
+             * @default true
+             */
+            approved: boolean;
+        };
+        /** QuestionCreate */
+        QuestionCreate: {
+            /** Competency */
+            competency: string;
+            /** Question */
+            question: string;
+            /** Follow Ups */
+            follow_ups?: string[];
+        };
+        /** QuestionRead */
+        QuestionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Competency */
+            competency: string;
+            /** Question */
+            question: string;
+            /** Follow Ups */
+            follow_ups: string[];
+            /** Rationale */
+            rationale: string | null;
+            source: components["schemas"]["QuestionSource"];
+            /** Edited */
+            edited: boolean;
+            /** Approved */
+            approved: boolean;
+            /** Approved At */
+            approved_at: string | null;
+            /** Position */
+            position: number;
+        };
+        /**
+         * QuestionSource
+         * @enum {string}
+         */
+        QuestionSource: "ai" | "human";
+        /** QuestionUpdate */
+        QuestionUpdate: {
+            /** Competency */
+            competency?: string | null;
+            /** Question */
+            question?: string | null;
+            /** Follow Ups */
+            follow_ups?: string[] | null;
+        };
         /**
          * Role
          * @enum {string}
@@ -1194,12 +1676,29 @@ export interface components {
             /** Expires In */
             expires_in: number;
         };
+        /** SkillEvidence */
+        SkillEvidence: {
+            /** Skill */
+            skill: string;
+            /** Via */
+            via: string | null;
+            /** Candidate Skill */
+            candidate_skill: string | null;
+            /** Evidence */
+            evidence: string | null;
+        };
         /** StageChange */
         StageChange: {
             to_stage: components["schemas"]["PipelineStage"];
             expected_stage: components["schemas"]["PipelineStage"];
             /** Reason */
             reason?: string | null;
+        };
+        /** StageCount */
+        StageCount: {
+            stage: components["schemas"]["PipelineStage"];
+            /** Count */
+            count: number;
         };
         /** StageHistoryItem */
         StageHistoryItem: {
@@ -1221,6 +1720,25 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** StageTimeRead */
+        StageTimeRead: {
+            stage: components["schemas"]["PipelineStage"];
+            /** Avg Days */
+            avg_days: number | null;
+            /** Sample Size */
+            sample_size: number;
+            /** Insufficient Data */
+            insufficient_data: boolean;
+        };
+        /** SuggestedSkillOut */
+        SuggestedSkillOut: {
+            /** Name */
+            name: string;
+            /** Evidence */
+            evidence: string | null;
+            /** Verified */
+            verified: boolean;
         };
     };
     responses: never;
@@ -2124,6 +2642,78 @@ export interface operations {
             };
         };
     };
+    extract_criteria_from_text_api_v1_jobs_criteria_extract_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CriteriaExtractRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriteriaSuggestionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_jobs_api_v1_jobs_get: {
         parameters: {
             query?: {
@@ -2580,6 +3170,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    extract_criteria_api_v1_jobs__job_id__criteria_extract_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CriteriaSuggestionRead"];
                 };
             };
             /** @description Bad Request */
@@ -4003,6 +4663,644 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_match_api_v1_applications__application_id__match_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    refresh_match_api_v1_applications__application_id__match_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_kit_api_v1_applications__application_id__interview_questions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewKitRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    generate_questions_api_v1_applications__application_id__interview_questions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewKitRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_question_api_v1_applications__application_id__interview_questions_custom_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_question_api_v1_interview_questions__question_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_question_api_v1_interview_questions__question_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    approve_question_api_v1_interview_questions__question_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    overview_api_v1_analytics_overview_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Active organization id */
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOverview"];
+                };
             };
             /** @description Bad Request */
             400: {

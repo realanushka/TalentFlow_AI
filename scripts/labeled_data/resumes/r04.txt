@@ -1,0 +1,8 @@
+Daniel Okafor — Principal Software Engineer
+daniel.okafor@example.com | Lagos
+Core skills: Java, Spring Boot, PostgreSQL, Kafka, Docker, AWS, REST APIs
+Principal Software Engineer, Relecloud (2019 - Present)
+- Lead architect for event-driven order platform (Java, Kafka, PostgreSQL)
+Senior Software Engineer, Fourth Coffee Systems (2014 - 2019)
+- Built REST APIs with Spring Boot; containerised services with Docker on AWS
+MSc Computer Science, 2014

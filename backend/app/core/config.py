@@ -33,13 +33,16 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str | None = None
     STORAGE_BUCKET: str = "resumes"
 
-    # AI providers (needed from Week 3)
-    LLM_PROVIDER: str | None = None
+    # AI providers (Week 3). Empty provider = feature off (uploads still extract text).
+    LLM_PROVIDER: str | None = None  # "gemini" (tests use a fake)
     LLM_MODEL: str | None = None
     LLM_API_KEY: str | None = None
-    EMBEDDING_PROVIDER: str | None = None
+    LLM_TIMEOUT_SECONDS: float = 60.0
+    EMBEDDING_PROVIDER: str | None = None  # "gemini"
     EMBEDDING_MODEL: str | None = None
     EMBEDDING_API_KEY: str | None = None
+    # Fixed by the database column type vector(768). Changing it needs a migration.
+    EMBEDDING_DIMENSIONS: int = 768
 
     # Limits
     MAX_UPLOAD_MB: int = 10

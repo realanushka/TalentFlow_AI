@@ -4,13 +4,24 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.deps import DbSession, require_permission
+from app.core.errors import BadRequest
 from app.core.permissions import Permission
 from app.core.tenancy import TenantContext
 from app.models.enums import JobStatus
 from app.models.job import Job
 from app.repositories.jobs import JobRepository
-from app.schemas.job import JobCreate, JobListItem, JobRead, JobStatusUpdate, JobUpdate
+from app.schemas.job import (
+    CriteriaExtractRequest,
+    CriteriaSuggestionRead,
+    JobCreate,
+    JobListItem,
+    JobRead,
+    JobStatusUpdate,
+    JobUpdate,
+    SuggestedSkillOut,
+)
 from app.services.jobs import service as job_service
+from app.services.jobs.criteria import CriteriaSuggestion, suggest_criteria
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -47,6 +58,28 @@ async def _read(db: DbSession, ctx: TenantContext, job: Job) -> JobRead:
         required_skills=_skills(job, required=True),
         preferred_skills=_skills(job, required=False),
         updated_at=job.updated_at,
+    )
+
+
+def _suggestion(s: CriteriaSuggestion) -> CriteriaSuggestionRead:
+    return CriteriaSuggestionRead(
+        required_skills=[SuggestedSkillOut(**vars(k)) for k in s.required_skills],
+        preferred_skills=[SuggestedSkillOut(**vars(k)) for k in s.preferred_skills],
+        experience_min=s.experience_min,
+        experience_max=s.experience_max,
+        domain=s.domain,
+        prompt_version=s.prompt_version,
+        model_version=s.model_version,
+    )
+
+
+@router.post("/criteria/extract", response_model=CriteriaSuggestionRead)
+async def extract_criteria_from_text(
+    body: CriteriaExtractRequest, db: DbSession, ctx: CanWrite
+) -> CriteriaSuggestionRead:
+    """AI suggestions for required/preferred skills and experience from pasted text."""
+    return _suggestion(
+        await suggest_criteria(db, ctx, title=body.title, description=body.description)
     )
 
 
@@ -102,3 +135,18 @@ async def archive_job(job_id: uuid.UUID, db: DbSession, ctx: CanWrite) -> JobRea
 @router.post("/{job_id}/restore", response_model=JobRead)
 async def restore_job(job_id: uuid.UUID, db: DbSession, ctx: CanWrite) -> JobRead:
     return await _read(db, ctx, await job_service.set_archived(db, ctx, job_id, False))
+
+
+@router.post("/{job_id}/criteria/extract", response_model=CriteriaSuggestionRead)
+async def extract_criteria(
+    job_id: uuid.UUID, db: DbSession, ctx: CanWrite
+) -> CriteriaSuggestionRead:
+    """AI suggestions from the saved job description. Confirm them with PATCH /jobs/{id}."""
+    job = await job_service.get_job(db, ctx, job_id)
+    if len(job.description.strip()) < 30:
+        raise BadRequest(
+            "Add a job description first (at least 30 characters).", code="description_too_short"
+        )
+    return _suggestion(
+        await suggest_criteria(db, ctx, title=job.title, description=job.description)
+    )

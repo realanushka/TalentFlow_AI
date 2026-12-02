@@ -1,7 +1,9 @@
 """Candidate profiles."""
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +16,8 @@ from app.repositories.applications import ApplicationRepository, ApplicationRow
 from app.repositories.candidates import CandidateRepository
 from app.repositories.documents import DocumentRepository
 from app.services.audit.service import record
+from app.services.candidates.profile import apply_corrections
+from app.services.processing import refresh_candidate
 
 
 def display_name(candidate: Candidate, latest_document: Document | None = None) -> str:
@@ -81,8 +85,19 @@ async def create_candidate(
 ) -> Candidate:
     repo = CandidateRepository(session, ctx)
     await _ensure_email_free(repo, email)
+    # Typed by a recruiter, so these count as verified values (AI never overwrites them).
+    stamp = {"updated_by": str(ctx.user_id) if ctx.user_id else None}
+    verified = {
+        name: {"value": value, **stamp}
+        for name, value in (("full_name", full_name), ("email", email), ("phone", phone))
+        if value
+    }
     candidate = await repo.add(
-        full_name=full_name, email=email, phone=phone, created_by=ctx.user_id
+        full_name=full_name,
+        email=email,
+        phone=phone,
+        created_by=ctx.user_id,
+        profile_verified_json=verified,
     )
     await record(session, ctx, "candidate.created", "candidate", candidate.id, {"source": "manual"})
     return candidate
@@ -92,15 +107,23 @@ async def update_candidate(
     session: AsyncSession,
     ctx: TenantContext,
     candidate_id: uuid.UUID,
-    changes: dict[str, str | None],
+    corrections: dict[str, Any],
+    reset: Sequence[str] | None = None,
 ) -> Candidate:
+    """Recruiter corrections. They go to profile_verified_json and always win over the
+    AI-extracted values. `reset` drops a correction so the extracted value shows again."""
     repo = CandidateRepository(session, ctx)
     candidate = await get_candidate(session, ctx, candidate_id)
-    if "email" in changes:
-        await _ensure_email_free(repo, changes["email"], exclude_id=candidate.id)
-    for field, value in changes.items():
-        setattr(candidate, field, value)
-    await session.flush()
+    if "email" in corrections:
+        await _ensure_email_free(repo, corrections["email"], exclude_id=candidate.id)
+    changed = await apply_corrections(session, ctx, candidate, corrections, list(reset or []))
+    if "email" in (reset or []) and candidate.email:
+        existing = await repo.find_by_email(candidate.email)
+        if existing and existing.id != candidate.id:
+            candidate.email = None  # extracted email belongs to someone else here
+            await session.flush()
+    if not changed:
+        return candidate
     # Field names only, never the values (they are personal data).
     await record(
         session,
@@ -108,6 +131,7 @@ async def update_candidate(
         "candidate.updated",
         "candidate",
         candidate.id,
-        {"fields": ",".join(sorted(changes))},
+        {"fields": ",".join(sorted(set(changed)))},
     )
+    await refresh_candidate(session, ctx, candidate.id)  # re-embed and re-score
     return candidate

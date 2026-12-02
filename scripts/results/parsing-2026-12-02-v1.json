@@ -1,0 +1,570 @@
+{
+  "prompt_version": "resume_parse/v1",
+  "model_version": "gemini:gemini-3.5-flash-lite",
+  "resumes": 20,
+  "parsed": 20,
+  "failed": 0,
+  "skills_precision": 0.9828,
+  "skills_recall": 0.958,
+  "skills_f1": 0.9702,
+  "name_accuracy": 1.0,
+  "email_accuracy": 1.0,
+  "title_accuracy": 1.0,
+  "years_within_1": 0.25,
+  "flagged_values": 0,
+  "protected_leaks": 0,
+  "median_seconds": 2.24,
+  "max_seconds": 2.86,
+  "per_resume": [
+    {
+      "resume": "r01",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 4.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "Docker",
+          "Kubernetes",
+          "AWS",
+          "Redis",
+          "REST APIs"
+        ],
+        "years": 4.0,
+        "titles": [
+          "Senior Backend Engineer"
+        ]
+      },
+      "seconds": 2.65
+    },
+    {
+      "resume": "r02",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 5.0,
+      "years_ok": false,
+      "missed_skills": [
+        "rest api"
+      ],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Go",
+          "gRPC",
+          "PostgreSQL",
+          "Docker",
+          "Kubernetes",
+          "GCP"
+        ],
+        "years": 5.0,
+        "titles": [
+          "Backend Engineer"
+        ]
+      },
+      "seconds": 2.86
+    },
+    {
+      "resume": "r03",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 1.0,
+      "years_ok": true,
+      "missed_skills": [
+        "rest api"
+      ],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Python",
+          "Flask",
+          "SQLite",
+          "Git"
+        ],
+        "years": 1.0,
+        "titles": [
+          "Junior Python Developer"
+        ]
+      },
+      "seconds": 2.03
+    },
+    {
+      "resume": "r04",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 11.0,
+      "years_ok": true,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Java",
+          "Spring Boot",
+          "PostgreSQL",
+          "Kafka",
+          "Docker",
+          "AWS",
+          "REST APIs"
+        ],
+        "years": 11.0,
+        "titles": [
+          "Principal Software Engineer"
+        ]
+      },
+      "seconds": 2.65
+    },
+    {
+      "resume": "r05",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 5.0,
+      "years_ok": false,
+      "missed_skills": [
+        "rest api"
+      ],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "Docker",
+          "React",
+          "TypeScript",
+          "JavaScript",
+          "CSS",
+          "AWS"
+        ],
+        "years": 5.0,
+        "titles": [
+          "Full-Stack Engineer"
+        ]
+      },
+      "seconds": 2.34
+    },
+    {
+      "resume": "r06",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 7.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Kubernetes",
+          "Terraform",
+          "AWS",
+          "Docker",
+          "Python",
+          "Prometheus",
+          "Linux"
+        ],
+        "years": 7.0,
+        "titles": [
+          "Site Reliability Engineer"
+        ]
+      },
+      "seconds": 2.65
+    },
+    {
+      "resume": "r07",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 3.0,
+      "years_ok": true,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Python",
+          "FastAPI",
+          "PostgreSQL",
+          "Redis",
+          "Docker",
+          "Celery",
+          "REST APIs"
+        ],
+        "years": 3.0,
+        "titles": [
+          "Backend Developer"
+        ]
+      },
+      "seconds": 2.24
+    },
+    {
+      "resume": "r08",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 4.0,
+      "years_ok": false,
+      "missed_skills": [
+        "accessibility"
+      ],
+      "extra_skills": [
+        "accessibility wcag"
+      ],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "React",
+          "TypeScript",
+          "JavaScript",
+          "CSS",
+          "Next.js",
+          "Jest",
+          "Accessibility (WCAG)"
+        ],
+        "years": 4.0,
+        "titles": [
+          "Frontend Engineer"
+        ]
+      },
+      "seconds": 2.44
+    },
+    {
+      "resume": "r09",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 1.0,
+      "years_ok": true,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "React"
+        ],
+        "years": 1.0,
+        "titles": [
+          "Frontend Developer"
+        ]
+      },
+      "seconds": 1.73
+    },
+    {
+      "resume": "r10",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 4.0,
+      "years_ok": false,
+      "missed_skills": [
+        "css"
+      ],
+      "extra_skills": [
+        "scss/css"
+      ],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Angular",
+          "TypeScript",
+          "RxJS",
+          "SCSS/CSS",
+          "JavaScript"
+        ],
+        "years": 4.0,
+        "titles": [
+          "Frontend Engineer"
+        ]
+      },
+      "seconds": 1.94
+    },
+    {
+      "resume": "r11",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 5.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Figma",
+          "User Research",
+          "HTML",
+          "CSS",
+          "Prototyping"
+        ],
+        "years": 5.0,
+        "titles": [
+          "Product Designer"
+        ]
+      },
+      "seconds": 2.26
+    },
+    {
+      "resume": "r12",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 6.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "React",
+          "TypeScript",
+          "Redux",
+          "GraphQL",
+          "Next.js",
+          "Cypress",
+          "CSS",
+          "JavaScript"
+        ],
+        "years": 6.0,
+        "titles": [
+          "Senior Frontend Engineer"
+        ]
+      },
+      "seconds": 2.24
+    },
+    {
+      "resume": "r13",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 3.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "React Native",
+          "JavaScript",
+          "TypeScript",
+          "Redux",
+          "Firebase"
+        ],
+        "years": 3.0,
+        "titles": [
+          "Mobile Developer"
+        ]
+      },
+      "seconds": 1.83
+    },
+    {
+      "resume": "r14",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 2.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "SQL",
+          "Python",
+          "Excel",
+          "Tableau",
+          "Power BI",
+          "Statistics"
+        ],
+        "years": 2.0,
+        "titles": [
+          "Data Analyst"
+        ]
+      },
+      "seconds": 2.02
+    },
+    {
+      "resume": "r15",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 4.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "SQL",
+          "Power BI",
+          "Excel",
+          "DAX",
+          "SSIS"
+        ],
+        "years": 4.0,
+        "titles": [
+          "BI Developer"
+        ]
+      },
+      "seconds": 1.74
+    },
+    {
+      "resume": "r16",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 3.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Python",
+          "R",
+          "SQL",
+          "Machine Learning",
+          "Statistics",
+          "scikit-learn",
+          "Pandas"
+        ],
+        "years": 3.0,
+        "titles": [
+          "Data Scientist"
+        ]
+      },
+      "seconds": 2.31
+    },
+    {
+      "resume": "r17",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 0.0,
+      "years_ok": true,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Excel",
+          "SQL",
+          "Tableau"
+        ],
+        "years": 0.0,
+        "titles": [
+          "Data Analyst Intern"
+        ]
+      },
+      "seconds": 1.65
+    },
+    {
+      "resume": "r18",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 2.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Excel",
+          "Google Analytics",
+          "SQL",
+          "Tableau",
+          "A/B Testing"
+        ],
+        "years": 2.0,
+        "titles": [
+          "Marketing Analyst"
+        ]
+      },
+      "seconds": 2.05
+    },
+    {
+      "resume": "r19",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 6.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Patient Care",
+          "ICU",
+          "BLS",
+          "Epic EHR"
+        ],
+        "years": 6.0,
+        "titles": [
+          "Registered Nurse"
+        ]
+      },
+      "seconds": 1.63
+    },
+    {
+      "resume": "r20",
+      "name": true,
+      "email": true,
+      "title": true,
+      "years": 8.0,
+      "years_ok": false,
+      "missed_skills": [],
+      "extra_skills": [],
+      "flagged": 0,
+      "protected_leak": false,
+      "profile": {
+        "skills": [
+          "Salesforce",
+          "CRM",
+          "Negotiation",
+          "Excel"
+        ],
+        "years": 8.0,
+        "titles": [
+          "Sales Manager"
+        ]
+      },
+      "seconds": 1.61
+    }
+  ]
+}

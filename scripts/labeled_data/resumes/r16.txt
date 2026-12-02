@@ -1,0 +1,8 @@
+Isabella Rossi
+Data Scientist | isabella.rossi@example.com | Milan
+Skills: Python, R, SQL, Machine Learning, Statistics, scikit-learn, Pandas
+Experience
+Data Scientist, Litware Health Analytics (2021 - Present)
+- Churn models with scikit-learn and Pandas; SQL feature pipelines
+- Statistics consulting for product teams (R and Python)
+PhD Statistics, 2021

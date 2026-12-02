@@ -23,6 +23,7 @@ from app.services.audit.service import record
 from app.services.candidates.service import display_name
 from app.services.notifications.service import notify_members
 from app.services.pipeline.transitions import BOARD_ORDER, check_transition, requires_reason
+from app.services.processing import queue_match
 
 STAGE_LABELS = {s: s.value.capitalize() for s in PipelineStage}
 
@@ -70,6 +71,7 @@ async def create_application(
     await record(
         session, ctx, "application.created", "application", application.id, {"job_id": str(job_id)}
     )
+    await queue_match(session, ctx, application.id)  # score it in the background
 
     row = await get_row(session, ctx, application.id)
     name = await candidate_label(session, ctx, row)

@@ -4,7 +4,7 @@ export const NAV_ITEMS = [
   { href: "/jobs", label: "Jobs", ready: true },
   { href: "/candidates", label: "Candidates", ready: true },
   { href: "/pipeline", label: "Pipeline", ready: true },
-  { href: "/interviews", label: "Interviews", ready: false },
-  { href: "/analytics", label: "Analytics", ready: false },
+  { href: "/interviews", label: "Interviews", ready: true },
+  { href: "/analytics", label: "Analytics", ready: true },
   { href: "/settings/team", label: "Team", ready: true },
 ] as const;

@@ -1,0 +1,7 @@
+Zara Ahmed
+Marketing Analyst · zara.ahmed@example.com
+Skills: Excel, Google Analytics, SQL, Tableau, A/B Testing
+Experience
+Marketing Analyst, Tailwind Traders (2022 - Present)
+- Campaign reporting in Google Analytics and Tableau; basic SQL queries
+- Ran A/B testing programme; Excel models for budget planning

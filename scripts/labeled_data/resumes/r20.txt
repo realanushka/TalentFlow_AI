@@ -1,0 +1,7 @@
+Tom Becker
+Sales Manager · tom.becker@example.com
+Skills: Salesforce, CRM, Negotiation, Excel
+Experience
+Sales Manager, Adventure Works Cycles (2016 - Present)
+- Managed a team of 8; pipeline in Salesforce CRM; pricing negotiation
+- Excel forecasting

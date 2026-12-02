@@ -53,3 +53,8 @@ class ProcessingStatus(StrEnum):
 class SkillSource(StrEnum):
     EXTRACTED = "extracted"
     RECRUITER = "recruiter"
+
+
+class QuestionSource(StrEnum):
+    AI = "ai"
+    HUMAN = "human"

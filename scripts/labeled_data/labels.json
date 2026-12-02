@@ -1,0 +1,699 @@
+{
+  "_about": "Synthetic, hand-labeled evaluation set. Every person and company is fictional. Resume labels = what a careful human reads off the resume; match labels = a human's fit judgement (strong/moderate/limited), written before running the scorer.",
+  "resumes": {
+    "r01": {
+      "name": "Priya Raman",
+      "email": "priya.raman@example.com",
+      "title": "Senior Backend Engineer",
+      "skills": [
+        "Python",
+        "Django",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Redis",
+        "REST APIs"
+      ],
+      "years": [
+        6,
+        7
+      ]
+    },
+    "r02": {
+      "name": "Marcus Lee",
+      "email": "marcus.lee@example.com",
+      "title": "Backend Engineer",
+      "skills": [
+        "Go",
+        "gRPC",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "GCP",
+        "REST APIs"
+      ],
+      "years": [
+        7,
+        8
+      ]
+    },
+    "r03": {
+      "name": "Aisha Bello",
+      "email": "aisha.bello@example.com",
+      "title": "Junior Python Developer",
+      "skills": [
+        "Python",
+        "Flask",
+        "SQLite",
+        "Git",
+        "REST APIs"
+      ],
+      "years": [
+        1,
+        2
+      ]
+    },
+    "r04": {
+      "name": "Daniel Okafor",
+      "email": "daniel.okafor@example.com",
+      "title": "Principal Software Engineer",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "PostgreSQL",
+        "Kafka",
+        "Docker",
+        "AWS",
+        "REST APIs"
+      ],
+      "years": [
+        12,
+        13
+      ]
+    },
+    "r05": {
+      "name": "Sofia Martins",
+      "email": "sofia.martins@example.com",
+      "title": "Full-Stack Engineer",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "React",
+        "TypeScript",
+        "JavaScript",
+        "CSS",
+        "AWS",
+        "REST APIs"
+      ],
+      "years": [
+        7,
+        8
+      ]
+    },
+    "r06": {
+      "name": "Chen Wei",
+      "email": "chen.wei@example.com",
+      "title": "Site Reliability Engineer",
+      "skills": [
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "Docker",
+        "Python",
+        "Prometheus",
+        "Linux"
+      ],
+      "years": [
+        9,
+        10
+      ]
+    },
+    "r07": {
+      "name": "Hannah Fischer",
+      "email": "hannah.fischer@example.com",
+      "title": "Backend Developer",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "Celery",
+        "REST APIs"
+      ],
+      "years": [
+        4,
+        5
+      ]
+    },
+    "r08": {
+      "name": "Liam O'Connor",
+      "email": "liam.oconnor@example.com",
+      "title": "Frontend Engineer",
+      "skills": [
+        "React",
+        "TypeScript",
+        "JavaScript",
+        "CSS",
+        "Next.js",
+        "Jest",
+        "Accessibility"
+      ],
+      "years": [
+        6,
+        7
+      ]
+    },
+    "r09": {
+      "name": "Yuki Tanaka",
+      "email": "yuki.tanaka@example.com",
+      "title": "Frontend Developer",
+      "skills": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "years": [
+        1,
+        2
+      ]
+    },
+    "r10": {
+      "name": "Fatima Zahra",
+      "email": "fatima.zahra@example.com",
+      "title": "Frontend Engineer",
+      "skills": [
+        "Angular",
+        "TypeScript",
+        "RxJS",
+        "CSS",
+        "JavaScript"
+      ],
+      "years": [
+        6,
+        7
+      ]
+    },
+    "r11": {
+      "name": "Noah Williams",
+      "email": "noah.williams@example.com",
+      "title": "Product Designer",
+      "skills": [
+        "Figma",
+        "User Research",
+        "HTML",
+        "CSS",
+        "Prototyping"
+      ],
+      "years": [
+        7,
+        8
+      ]
+    },
+    "r12": {
+      "name": "Elena Petrova",
+      "email": "elena.petrova@example.com",
+      "title": "Senior Frontend Engineer",
+      "skills": [
+        "React",
+        "TypeScript",
+        "Redux",
+        "GraphQL",
+        "Next.js",
+        "Cypress",
+        "CSS",
+        "JavaScript"
+      ],
+      "years": [
+        8,
+        9
+      ]
+    },
+    "r13": {
+      "name": "Arjun Mehta",
+      "email": "arjun.mehta@example.com",
+      "title": "Mobile Developer",
+      "skills": [
+        "React Native",
+        "JavaScript",
+        "TypeScript",
+        "Redux",
+        "Firebase"
+      ],
+      "years": [
+        5,
+        6
+      ]
+    },
+    "r14": {
+      "name": "Grace Kim",
+      "email": "grace.kim@example.com",
+      "title": "Data Analyst",
+      "skills": [
+        "SQL",
+        "Python",
+        "Excel",
+        "Tableau",
+        "Power BI",
+        "Statistics"
+      ],
+      "years": [
+        4,
+        5
+      ]
+    },
+    "r15": {
+      "name": "Omar Haddad",
+      "email": "omar.haddad@example.com",
+      "title": "BI Developer",
+      "skills": [
+        "SQL",
+        "Power BI",
+        "Excel",
+        "DAX",
+        "SSIS"
+      ],
+      "years": [
+        6,
+        7
+      ]
+    },
+    "r16": {
+      "name": "Isabella Rossi",
+      "email": "isabella.rossi@example.com",
+      "title": "Data Scientist",
+      "skills": [
+        "Python",
+        "R",
+        "SQL",
+        "Machine Learning",
+        "Statistics",
+        "scikit-learn",
+        "Pandas"
+      ],
+      "years": [
+        5,
+        6
+      ]
+    },
+    "r17": {
+      "name": "Ethan Brown",
+      "email": "ethan.brown@example.com",
+      "title": "Data Analyst Intern",
+      "skills": [
+        "Excel",
+        "SQL",
+        "Tableau"
+      ],
+      "years": [
+        0,
+        1
+      ]
+    },
+    "r18": {
+      "name": "Zara Ahmed",
+      "email": "zara.ahmed@example.com",
+      "title": "Marketing Analyst",
+      "skills": [
+        "Excel",
+        "Google Analytics",
+        "SQL",
+        "Tableau",
+        "A/B Testing"
+      ],
+      "years": [
+        4,
+        5
+      ]
+    },
+    "r19": {
+      "name": "Maria Gonzalez",
+      "email": "maria.gonzalez@example.com",
+      "title": "Registered Nurse",
+      "skills": [
+        "Patient Care",
+        "ICU",
+        "BLS",
+        "Epic EHR"
+      ],
+      "years": [
+        8,
+        9
+      ]
+    },
+    "r20": {
+      "name": "Tom Becker",
+      "email": "tom.becker@example.com",
+      "title": "Sales Manager",
+      "skills": [
+        "Salesforce",
+        "CRM",
+        "Negotiation",
+        "Excel"
+      ],
+      "years": [
+        10,
+        11
+      ]
+    }
+  },
+  "jobs": {
+    "j1": {
+      "title": "Backend Engineer",
+      "required": [
+        "Python",
+        "PostgreSQL",
+        "REST APIs",
+        "Docker"
+      ],
+      "preferred": [
+        "Kubernetes",
+        "AWS",
+        "Redis"
+      ],
+      "experience_min": 3,
+      "experience_max": 7,
+      "description": "Build and run the Python services behind our logistics platform: REST APIs, PostgreSQL data models and Docker-based deployments. Kubernetes, AWS and Redis experience is a plus."
+    },
+    "j2": {
+      "title": "Frontend Engineer",
+      "required": [
+        "React",
+        "TypeScript",
+        "JavaScript",
+        "CSS"
+      ],
+      "preferred": [
+        "Next.js",
+        "Jest",
+        "Accessibility"
+      ],
+      "experience_min": 2,
+      "experience_max": 6,
+      "description": "Build accessible, fast customer-facing web apps in React and TypeScript. Strong JavaScript and CSS fundamentals required; Next.js and Jest are a plus."
+    },
+    "j3": {
+      "title": "Data Analyst",
+      "required": [
+        "SQL",
+        "Python",
+        "Excel",
+        "Tableau"
+      ],
+      "preferred": [
+        "Power BI",
+        "Statistics",
+        "dbt"
+      ],
+      "experience_min": 1,
+      "experience_max": 4,
+      "description": "Turn sales and operations data into decisions: SQL queries, Python analysis, Excel models and Tableau dashboards. Power BI, statistics or dbt experience is a plus."
+    }
+  },
+  "match_labels": [
+    {
+      "job": "j1",
+      "resume": "r01",
+      "label": "strong"
+    },
+    {
+      "job": "j1",
+      "resume": "r02",
+      "label": "moderate"
+    },
+    {
+      "job": "j1",
+      "resume": "r03",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r04",
+      "label": "moderate"
+    },
+    {
+      "job": "j1",
+      "resume": "r05",
+      "label": "strong"
+    },
+    {
+      "job": "j1",
+      "resume": "r06",
+      "label": "moderate"
+    },
+    {
+      "job": "j1",
+      "resume": "r07",
+      "label": "strong"
+    },
+    {
+      "job": "j1",
+      "resume": "r08",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r09",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r10",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r11",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r12",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r13",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r14",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r15",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r16",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r17",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r18",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r19",
+      "label": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r20",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r01",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r02",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r03",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r04",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r05",
+      "label": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r06",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r07",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r08",
+      "label": "strong"
+    },
+    {
+      "job": "j2",
+      "resume": "r09",
+      "label": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r10",
+      "label": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r11",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r12",
+      "label": "strong"
+    },
+    {
+      "job": "j2",
+      "resume": "r13",
+      "label": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r14",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r15",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r16",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r17",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r18",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r19",
+      "label": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r20",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r01",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r02",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r03",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r04",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r05",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r06",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r07",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r08",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r09",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r10",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r11",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r12",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r13",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r14",
+      "label": "strong"
+    },
+    {
+      "job": "j3",
+      "resume": "r15",
+      "label": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r16",
+      "label": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r17",
+      "label": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r18",
+      "label": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r19",
+      "label": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r20",
+      "label": "limited"
+    }
+  ]
+}

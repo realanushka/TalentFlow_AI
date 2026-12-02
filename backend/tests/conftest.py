@@ -30,6 +30,9 @@ os.environ["SUPABASE_JWKS_URL"] = "https://test-project.supabase.co/auth/v1/.wel
 os.environ["FRONTEND_URL"] = "http://frontend.test"
 os.environ["WORKER_ENABLED"] = "false"  # tests drive the worker with run_once()
 os.environ["WORKER_RETRY_BASE_SECONDS"] = "0"
+# Never call a real AI provider from tests, whatever backend/.env says.
+for _key in ("LLM_PROVIDER", "LLM_API_KEY", "EMBEDDING_PROVIDER", "EMBEDDING_API_KEY"):
+    os.environ[_key] = ""
 # -------------------------------------------------------------------------------------
 
 import asyncpg  # noqa: E402
@@ -44,6 +47,10 @@ from sqlalchemy.engine import make_url  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 from sqlalchemy.pool import NullPool  # noqa: E402
 
+from app.ai.embeddings.factory import set_embeddings  # noqa: E402
+from app.ai.embeddings.fake import FakeEmbeddings  # noqa: E402
+from app.ai.llm.factory import set_llm  # noqa: E402
+from app.ai.llm.fake import FakeLLM  # noqa: E402
 from app.core import security  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.main import app  # noqa: E402
@@ -120,6 +127,33 @@ def storage() -> Iterator[InMemoryStorage]:
     set_storage(fake)
     yield fake
     set_storage(None)
+
+
+@pytest.fixture(autouse=True)
+def no_ai() -> Iterator[None]:
+    """By default AI is off (like a server without keys). Tests opt in with `fake_llm`."""
+    set_llm(None)
+    set_embeddings(None)
+    yield
+    set_llm(None)
+    set_embeddings(None)
+
+
+@pytest.fixture
+def fake_llm() -> FakeLLM:
+    from tests.ai_fakes import default_responders
+
+    fake = FakeLLM()
+    default_responders(fake)
+    set_llm(fake)
+    return fake
+
+
+@pytest.fixture
+def fake_embeddings() -> FakeEmbeddings:
+    fake = FakeEmbeddings()
+    set_embeddings(fake)
+    return fake
 
 
 # --- Auth (fake Supabase) ------------------------------------------------------------

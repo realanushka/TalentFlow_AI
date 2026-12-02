@@ -1,5 +1,5 @@
 import { api } from "@/lib/api-client";
-import type { Job, JobCreate, JobListItem, JobStatus, JobUpdate } from "@/services/types";
+import type { CriteriaSuggestion, Job, JobCreate, JobListItem, JobStatus, JobUpdate } from "@/services/types";
 
 export type JobFilters = { q?: string; status?: JobStatus | ""; includeArchived?: boolean };
 
@@ -20,3 +20,7 @@ export const changeJobStatus = (id: string, status: JobStatus) =>
   api<Job>(`/jobs/${id}/status`, { method: "PATCH", body: { status } });
 export const archiveJob = (id: string) => api<Job>(`/jobs/${id}/archive`, { method: "POST" });
 export const restoreJob = (id: string) => api<Job>(`/jobs/${id}/restore`, { method: "POST" });
+
+/** AI suggestions from pasted text (new-job form). Nothing is saved. */
+export const suggestCriteria = (title: string, description: string) =>
+  api<CriteriaSuggestion>("/jobs/criteria/extract", { method: "POST", body: { title, description } });

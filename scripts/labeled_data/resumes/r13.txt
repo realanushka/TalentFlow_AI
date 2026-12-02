@@ -1,0 +1,7 @@
+Arjun Mehta
+Mobile Developer · arjun.mehta@example.com
+Skills: React Native, JavaScript, TypeScript, Redux, Firebase
+Experience
+Mobile Developer, Humongous Insurance Apps (2021 - Present)
+- Shipped iOS and Android apps in React Native and TypeScript
+- Redux state, Firebase notifications

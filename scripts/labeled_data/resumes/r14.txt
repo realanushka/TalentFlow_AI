@@ -1,0 +1,9 @@
+Grace Kim
+Data Analyst — grace.kim@example.com — Seoul
+Skills: SQL, Python, Excel, Tableau, Power BI, Statistics
+Experience
+Data Analyst, Wide World Importers (2023 - Present)
+- Built Tableau and Power BI dashboards from SQL warehouses
+- Python notebooks for statistics and forecasting
+Junior Analyst, Contoso Retail (2022 - 2023)
+- Excel reporting

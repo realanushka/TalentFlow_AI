@@ -1,0 +1,12 @@
+Priya Raman
+Senior Backend Engineer | priya.raman@example.com | Pune
+SKILLS
+Python, Django, PostgreSQL, Docker, Kubernetes, AWS, Redis, REST APIs
+EXPERIENCE
+Senior Backend Engineer, Northwind Logistics (2022 - Present)
+- Designed REST APIs in Python and Django serving 2M requests per day
+- Moved services to Docker and Kubernetes on AWS; cut deploy time by 60%
+Software Engineer, Contoso Pay (2020 - 2022)
+- Built payment reconciliation jobs on PostgreSQL with Redis caching
+EDUCATION
+B.Tech Computer Science, Example Institute of Technology, 2020

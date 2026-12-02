@@ -13,6 +13,7 @@ from app.models.enums import PipelineStage
 from app.models.user import User
 from app.repositories.applications import ApplicationRepository, ApplicationRow
 from app.repositories.documents import DocumentRepository
+from app.repositories.matching import MatchRepository
 from app.schemas.application import (
     ApplicationCreate,
     ApplicationRead,
@@ -36,7 +37,10 @@ CanWriteNotes = Annotated[TenantContext, Depends(require_permission(Permission.C
 
 
 async def _read(db: DbSession, ctx: TenantContext, row: ApplicationRow) -> ApplicationRead:
+    match = await MatchRepository(db, ctx).current(row.application.id)
     return ApplicationRead(
+        match_score=match.score if match else None,
+        match_band=match.band if match else None,
         id=row.application.id,
         job_id=row.job.id,
         job_title=row.job.title,
@@ -82,8 +86,13 @@ async def list_applications(
         job_id=job_id, candidate_id=candidate_id, stage=stage
     )
     latest = await DocumentRepository(db, ctx).latest_for_candidates([r.candidate.id for r in rows])
+    matches = await MatchRepository(db, ctx).current_for_applications(
+        [r.application.id for r in rows]
+    )
     return [
         ApplicationRead(
+            match_score=matches[r.application.id].score if r.application.id in matches else None,
+            match_band=matches[r.application.id].band if r.application.id in matches else None,
             id=r.application.id,
             job_id=r.job.id,
             job_title=r.job.title,
@@ -142,6 +151,9 @@ async def stage_history(
 async def pipeline_board(db: DbSession, ctx: CanRead, job_id: uuid.UUID | None = None) -> Board:
     """Kanban data: one column per stage (optionally for a single job)."""
     columns = await pipeline_service.board(db, ctx, job_id)
+    matches = await MatchRepository(db, ctx).current_for_applications(
+        [c.row.application.id for cards in columns.values() for c in cards]
+    )
     return Board(
         columns=[
             BoardColumn(
@@ -156,6 +168,8 @@ async def pipeline_board(db: DbSession, ctx: CanRead, job_id: uuid.UUID | None =
                         job_title=c.row.job.title,
                         stage=c.row.application.stage,
                         stage_changed_at=c.row.application.stage_changed_at,
+                        match_score=m.score if (m := matches.get(c.row.application.id)) else None,
+                        match_band=m.band if m else None,
                     )
                     for c in cards
                 ],

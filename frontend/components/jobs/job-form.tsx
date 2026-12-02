@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { FormMessage } from "@/components/auth/auth-card";
+import { CriteriaSuggestions, type AppliedCriteria } from "@/components/jobs/criteria-suggestions";
 import { SkillInput } from "@/components/jobs/skill-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,29 @@ export function JobForm({
   const [required, setRequired] = useState<string[]>(initial?.required_skills ?? []);
   const [preferred, setPreferred] = useState<string[]>(initial?.preferred_skills ?? []);
   const [localError, setLocalError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function formText() {
+    const f = new FormData(formRef.current ?? undefined);
+    return { title: String(f.get("title") ?? ""), description: String(f.get("description") ?? "") };
+  }
+
+  function applyCriteria(c: AppliedCriteria) {
+    // Merge without duplicates (case-insensitive); a skill can't be both required and preferred.
+    const merge = (current: string[], added: string[], exclude: string[]) => {
+      const seen = new Set([...current, ...exclude].map((s) => s.toLowerCase()));
+      return [...current, ...added.filter((s) => !seen.has(s.toLowerCase()))];
+    };
+    const nextRequired = merge(required, c.required, []);
+    setRequired(nextRequired);
+    setPreferred(merge(preferred, c.preferred, nextRequired));
+    // Fill the experience boxes only if the recruiter left them empty.
+    const form = formRef.current;
+    for (const [name, value] of [["experience_min", c.experienceMin], ["experience_max", c.experienceMax]] as const) {
+      const input = form?.elements.namedItem(name) as HTMLInputElement | null;
+      if (input && input.value === "" && value !== null) input.value = String(value);
+    }
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,7 +81,7 @@ export function JobForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-5">
+    <form ref={formRef} onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-5">
       {(localError || error) && <FormMessage kind="error">{localError ?? error}</FormMessage>}
 
       <div className="flex flex-col gap-1.5">
@@ -111,6 +135,8 @@ export function JobForm({
         <Label htmlFor="description">Description</Label>
         <Textarea id="description" name="description" rows={8} maxLength={20000} defaultValue={initial?.description ?? ""} placeholder="Responsibilities, requirements, team…" />
       </div>
+
+      <CriteriaSuggestions getText={formText} onApply={applyCriteria} />
 
       <div>
         <Button type="submit" disabled={pending}>

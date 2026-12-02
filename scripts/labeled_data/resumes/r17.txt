@@ -1,0 +1,8 @@
+Ethan Brown
+ethan.brown@example.com
+Data Analyst Intern
+Skills: Excel, SQL, Tableau
+Experience
+Data Analyst Intern, Northwind Traders (2026 - Present)
+- Cleaned sales data in Excel and SQL; first Tableau dashboard
+Education: BA Economics, 2026

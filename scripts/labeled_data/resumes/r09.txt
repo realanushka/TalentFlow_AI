@@ -1,0 +1,9 @@
+Yuki Tanaka
+yuki.tanaka@example.com
+Frontend Developer
+Skills: HTML, CSS, JavaScript, React
+Experience
+Frontend Developer, Coho Winery Web Team (2025 - Present)
+- Built landing pages with HTML, CSS and JavaScript; first React project in 2026
+Education
+Web Development Bootcamp, 2024

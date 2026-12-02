@@ -1,0 +1,8 @@
+Liam O'Connor
+Frontend Engineer — liam.oconnor@example.com — Dublin
+Skills: React, TypeScript, JavaScript, CSS, Next.js, Jest, Accessibility (WCAG)
+Frontend Engineer, Woodgrove Digital (2022 - Present)
+- Rebuilt the customer portal in React, TypeScript and Next.js
+- Raised accessibility to WCAG 2.2 AA; unit tests with Jest
+UI Developer, Lucerne Publishing (2020 - 2022)
+- JavaScript and CSS component library

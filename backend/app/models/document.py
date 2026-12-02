@@ -1,9 +1,10 @@
 """Uploaded resume files and their processing state."""
 
 import uuid
+from typing import Any
 
 from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, OrgOwned, Timestamps, UUIDPrimaryKey
@@ -36,6 +37,10 @@ class Document(UUIDPrimaryKey, Timestamps, OrgOwned, Base):
     error_code: Mapped[str | None] = mapped_column(String(50))
     extracted_text: Mapped[str | None] = mapped_column(Text)
     parser_version: Mapped[str | None] = mapped_column(String(50))
+    # AI parse cache: reused when (sha256, prompt version, model) are unchanged.
+    ai_result_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    ai_prompt_version: Mapped[str | None] = mapped_column(String(100))
+    ai_model_version: Mapped[str | None] = mapped_column(String(100))
     uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )

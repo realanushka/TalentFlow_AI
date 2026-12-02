@@ -1,0 +1,8 @@
+Noah Williams
+Product Designer
+noah.williams@example.com
+Skills: Figma, User Research, HTML, CSS, Prototyping
+Experience
+Product Designer, Southridge Video (2019 - Present)
+- Led user research and prototyping in Figma for the mobile app
+- Wrote HTML and CSS mockups for developer hand-off

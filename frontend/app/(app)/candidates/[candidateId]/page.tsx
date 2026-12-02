@@ -3,10 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useState } from "react";
 
-import { FormMessage } from "@/components/auth/auth-card";
 import { ProcessingStatus } from "@/components/candidates/processing-status";
+import { ProfileEditor, ProfileHistory } from "@/components/candidates/profile-editor";
 import { PageHeader } from "@/components/common/page-header";
 import { ErrorState, FullPageMessage } from "@/components/layout/states";
 import { NoteList } from "@/components/notes/note-list";
@@ -14,12 +14,10 @@ import { StageHistory } from "@/components/pipeline/stage-history";
 import { StageSelect } from "@/components/pipeline/stage-mover";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
 import { createApplication } from "@/services/applications";
-import { getCandidate, getDocumentUrl, updateCandidate } from "@/services/candidates";
+import { getCandidate, getDocumentUrl } from "@/services/candidates";
 import { listJobs } from "@/services/jobs";
 import type { Candidate } from "@/services/types";
 
@@ -52,7 +50,7 @@ function CandidateProfile() {
     <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader
         title={c.display_name}
-        description={!c.full_name ? "Name will be filled in automatically once AI parsing arrives (Week 3), or edit it below." : c.email}
+        description={c.profile.headline.value ? String(c.profile.headline.value) : c.email}
       />
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -67,6 +65,9 @@ function CandidateProfile() {
                     <Link href={`/jobs/${a.job_id}`} className="font-medium hover:underline">{a.job_title}</Link>
                     <StageSelect applicationId={a.application_id} stage={a.stage} onMoved={refresh} disabled={!can("pipeline:write")} />
                   </div>
+                  <Link href={`/applications/${a.application_id}`} className="mt-1 inline-block text-xs text-primary hover:underline">
+                    AI match and interview kit →
+                  </Link>
                   <details className="mt-2" open={c.applications.length === 1}>
                   <summary className="cursor-pointer text-xs text-muted-foreground">History and notes</summary>
                   <div className="mt-4 grid gap-6 sm:grid-cols-2">
@@ -86,6 +87,8 @@ function CandidateProfile() {
             </CardContent>
           </Card>
 
+          <ProfileHistory candidate={c} />
+
           <Card>
             <CardHeader><CardTitle className="text-base">Resume text</CardTitle></CardHeader>
             <CardContent>
@@ -103,6 +106,7 @@ function CandidateProfile() {
         </div>
 
         <div className="flex flex-col gap-6">
+          <ProfileEditor candidate={c} canEdit={can("candidates:write")} onSaved={refresh} />
           <Card>
             <CardHeader><CardTitle className="text-base">Resume files</CardTitle></CardHeader>
             <CardContent>
@@ -123,7 +127,6 @@ function CandidateProfile() {
               )}
             </CardContent>
           </Card>
-          <ContactCard candidate={c} canEdit={can("candidates:write")} onSaved={refresh} />
         </div>
       </div>
     </div>
@@ -145,63 +148,6 @@ function ViewResumeButton({ documentId }: { documentId: string }) {
       </Button>
       {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
-  );
-}
-
-function ContactCard({ candidate, canEdit, onSaved }: { candidate: Candidate; canEdit: boolean; onSaved: () => void }) {
-  const [editing, setEditing] = useState(false);
-  const save = useMutation({
-    mutationFn: (body: { full_name: string | null; email: string | null; phone: string | null }) =>
-      updateCandidate(candidate.id, body),
-    onSuccess: () => {
-      setEditing(false);
-      onSaved();
-    },
-  });
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const f = new FormData(event.currentTarget);
-    const val = (n: string) => String(f.get(n) ?? "").trim() || null;
-    save.mutate({ full_name: val("full_name"), email: val("email"), phone: val("phone") });
-  }
-
-  return (
-    <Card>
-      <CardHeader><CardTitle className="text-base">Contact</CardTitle></CardHeader>
-      <CardContent>
-        {editing ? (
-          <form onSubmit={onSubmit} className="flex flex-col gap-3">
-            {save.error && <FormMessage kind="error">{errorMessage(save.error)}</FormMessage>}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="c-name">Full name</Label>
-              <Input id="c-name" name="full_name" defaultValue={candidate.full_name ?? ""} maxLength={200} required />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="c-email">Email</Label>
-              <Input id="c-email" name="email" type="email" defaultValue={candidate.email ?? ""} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="c-phone">Phone</Label>
-              <Input id="c-phone" name="phone" defaultValue={candidate.phone ?? ""} maxLength={50} />
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" size="sm" disabled={save.isPending}>Save</Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
-            </div>
-          </form>
-        ) : (
-          <dl className="flex flex-col gap-2 text-sm">
-            <div><dt className="text-xs text-muted-foreground">Name</dt><dd>{candidate.full_name ?? "—"}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Email</dt><dd>{candidate.email ?? "—"}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Phone</dt><dd>{candidate.phone ?? "—"}</dd></div>
-            {canEdit && (
-              <div><Button size="sm" variant="outline" onClick={() => setEditing(true)}>Edit</Button></div>
-            )}
-          </dl>
-        )}
-      </CardContent>
-    </Card>
   );
 }
 

@@ -1,0 +1,11 @@
+Aisha Bello
+Junior Python Developer
+aisha.bello@example.com
+Skills: Python, Flask, SQLite, Git
+Experience
+Junior Python Developer, Litware Inc (2025 - Present)
+- Built small REST APIs with Flask and SQLite for internal dashboards
+Software Intern, Adatum Corporation (2024 - 2025)
+- Wrote Python scripts and fixed bugs; used Git daily
+Education
+BSc Computer Science, 2024

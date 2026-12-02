@@ -6,6 +6,7 @@ from typing import Any
 import pymupdf
 from httpx import AsyncClient, Response
 
+from app.workers import runner
 from tests.conftest import ApiUser
 
 SAMPLE_RESUME = """Jordan Sample
@@ -14,6 +15,15 @@ Skills: Python, FastAPI, PostgreSQL, Docker
 Experience: Software Engineer at Example Corp (2019 - 2024)
 Built REST APIs and data pipelines for a logistics platform.
 """
+
+
+async def drain(limit: int = 100) -> int:
+    """Run the worker until the queue is empty (follow-up jobs included). Returns the count."""
+    done = 0
+    while done < limit and await runner.run_once():
+        done += 1
+    assert done < limit, "queue never emptied (a task keeps re-queueing itself?)"
+    return done
 
 
 def make_pdf(text: str = SAMPLE_RESUME, pages: int = 1) -> bytes:

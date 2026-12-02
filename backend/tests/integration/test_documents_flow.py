@@ -12,7 +12,7 @@ from app.workers import runner
 from app.workers.tasks import TASKS
 from app.workers.tasks.base import TaskSpec
 from tests.conftest import ApiUser, owner_sql
-from tests.factories import create_job, make_pdf, make_scanned_pdf, upload
+from tests.factories import create_job, drain, make_pdf, make_scanned_pdf, upload
 
 
 async def _status(
@@ -38,8 +38,8 @@ async def test_upload_to_parsed(
     expected = f"org/{org_a}/candidates/{body['candidate_id']}/{body['document_id']}.pdf"
     assert list(storage.objects) == [expected]
 
-    # The worker picks it up: uploaded → processing → parsed.
-    assert await runner.run_once() is True
+    # The worker picks it up: uploaded → processing → parsed (plus follow-up jobs).
+    assert await drain() >= 1
     status = await _status(client, user_a, org_a, body["document_id"])
     assert status["status"] == "parsed"
     assert status["page_count"] == 1
@@ -51,7 +51,9 @@ async def test_upload_to_parsed(
         )
     ).json()
     assert "Jordan Sample" in candidate["extracted_text"]
-    assert candidate["display_name"] == "Jordan Sample Resume"  # from the file name until Week 3
+    # AI is off in this test: the name comes from the file name.
+    assert candidate["display_name"] == "Jordan Sample Resume"
+    assert candidate["profile"]["extraction"]["status"] == "ai_off"
     assert [a["job_title"] for a in candidate["applications"]] == ["Backend Engineer"]
 
 
@@ -65,7 +67,7 @@ async def test_duplicate_upload_is_reused(
     assert second.json()["duplicate"] is True
     assert second.json()["document_id"] == first["document_id"]
     assert len(storage.objects) == 1
-    rows = await owner_sql("SELECT count(*) FROM processing_jobs")
+    rows = await owner_sql("SELECT count(*) FROM processing_jobs WHERE type = 'parse_document'")
     assert rows == [(1,)]  # processed once
 
 
@@ -176,6 +178,6 @@ async def test_worker_keeps_organizations_apart(
     """One worker processes both orgs' jobs, each inside its own organization context."""
     a = (await upload(client, user_a, org_a, make_pdf("Alice Example resume text here"))).json()
     b = (await upload(client, user_b, org_b, make_pdf("Bob Example resume text here"))).json()
-    assert await runner.run_once() and await runner.run_once()
+    await drain()
     assert (await _status(client, user_a, org_a, a["document_id"]))["status"] == "parsed"
     assert (await _status(client, user_b, org_b, b["document_id"]))["status"] == "parsed"

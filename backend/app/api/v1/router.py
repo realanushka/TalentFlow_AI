@@ -3,11 +3,14 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    analytics,
     applications,
     candidates,
     documents,
+    interviews,
     invitations,
     jobs,
+    matching,
     me,
     notifications,
     organizations,
@@ -22,3 +25,6 @@ api_router.include_router(candidates.router)
 api_router.include_router(documents.router)
 api_router.include_router(applications.router)
 api_router.include_router(notifications.router)
+api_router.include_router(matching.router)
+api_router.include_router(interviews.router)
+api_router.include_router(analytics.router)

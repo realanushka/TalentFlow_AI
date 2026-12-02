@@ -1,0 +1,8 @@
+Elena Petrova
+Senior Frontend Engineer | elena.petrova@example.com
+Skills: React, TypeScript, Redux, GraphQL, Next.js, Cypress, CSS, JavaScript
+Experience
+Senior Frontend Engineer, Bellows College Online (2021 - Present)
+- Led migration to Next.js; GraphQL data layer; Cypress end-to-end tests
+Frontend Engineer, VanArsdel Ltd (2018 - 2021)
+- React and Redux single-page apps in TypeScript and JavaScript, CSS modules

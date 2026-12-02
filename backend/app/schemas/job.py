@@ -90,3 +90,30 @@ class JobRead(JobListItem):
     required_skills: list[str]
     preferred_skills: list[str]
     updated_at: datetime
+
+
+class CriteriaExtractRequest(BaseModel):
+    """For a job that isn't saved yet (new-job form): send the text directly."""
+
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
+    description: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=30, max_length=20_000)
+    ]
+
+
+class SuggestedSkillOut(BaseModel):
+    name: str
+    evidence: str | None
+    verified: bool
+
+
+class CriteriaSuggestionRead(BaseModel):
+    """AI suggestions only. Nothing is saved until the recruiter saves the job."""
+
+    required_skills: list[SuggestedSkillOut]
+    preferred_skills: list[SuggestedSkillOut]
+    experience_min: int | None
+    experience_max: int | None
+    domain: str | None
+    prompt_version: str
+    model_version: str

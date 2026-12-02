@@ -1,0 +1,9 @@
+Maria Gonzalez
+Registered Nurse
+maria.gonzalez@example.com
+Date of birth: 12/03/1990
+Marital status: Married
+Skills: Patient Care, ICU, BLS, Epic EHR
+Experience
+ICU Nurse, Lakeshore General Hospital (2018 - Present)
+- Critical care for 6-bed ICU; documentation in Epic EHR

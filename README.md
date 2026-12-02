@@ -181,8 +181,9 @@ python scripts/seed_demo_data.py
 | `SUPABASE_JWKS_URL` | backend | JWKS endpoint for verifying access tokens |
 | `SUPABASE_SERVICE_ROLE_KEY` | backend | Storage access (server only, never exposed to the browser) |
 | `STORAGE_BUCKET` | backend | Private resume bucket name (default `resumes`) |
-| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | backend | LLM adapter configuration |
-| `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` / `EMBEDDING_API_KEY` | backend | Embedding adapter configuration |
+| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | backend | LLM adapter (`gemini`). Empty provider = AI off; uploads still extract text |
+| `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` / `EMBEDDING_API_KEY` | backend | Embeddings for semantic similarity (`gemini`). Optional: matching works without them |
+| `EMBEDDING_DIMENSIONS` | backend | Vector size, fixed at `768` by the database column |
 | `MAX_UPLOAD_MB` | backend | Upload size limit (default `10`) |
 | `MAX_PDF_PAGES` | backend | Page limit per resume (default `20`) |
 | `SIGNED_URL_TTL_SECONDS` | backend | Lifetime of resume view links (default `300`, i.e. 5 minutes) |
@@ -224,9 +225,10 @@ cd frontend
 npm run test                 # unit (Vitest)
 npm run test:e2e             # end-to-end (Playwright)
 
-# AI evaluation (synthetic labeled set)
-python scripts/eval_parsing.py
-python scripts/eval_matching.py
+# AI (run from the project root)
+python scripts/check_ai.py           # verify the provider key: one real extraction + embedding
+python scripts/eval_matching.py      # scorer vs. human labels (no key needed)
+python scripts/eval_parsing.py       # extraction precision/recall (calls the real LLM)
 ```
 
 ## Deployment
@@ -259,7 +261,7 @@ Free-tier notes: the backend sleeps when idle, so the first request after a brea
 - Every extracted field and match explanation shows its source evidence.
 - Missing or uncertain information is labeled as such, never invented.
 - Recruiters can correct extractions and override suggestions.
-- The matching formula is documented and versioned, and it is evaluated against a labeled set that includes disparate-impact checks. See [`docs/matching-methodology.md`](docs/matching-methodology.md).
+- The matching formula is documented and versioned, and it is evaluated against a synthetic labeled set. Disparate-impact checks are planned, not done yet. See [`docs/matching-methodology.md`](docs/matching-methodology.md).
 - Match scores are heuristic assistance signals, not scientifically validated measures of ability.
 
 ## Known limitations
@@ -268,6 +270,8 @@ Free-tier notes: the backend sleeps when idle, so the first request after a brea
 - Resumes are processed one at a time, which suits beta volume.
 - Analytics hide metrics when the sample is too small to be meaningful.
 - The free hosting tier has no uptime guarantee.
+- On Gemini's free tier, Google may use submitted text to improve its products: use synthetic resumes only, and enable billing on the key before processing real candidates.
+- The matching evaluation set is small, synthetic and labeled by the developer, so its numbers show the scorer works as designed, not that it predicts job performance.
 
 ## Roadmap
 
@@ -289,7 +293,7 @@ Free-tier notes: the backend sleeps when idle, so the first request after a brea
 | [`docs/execution-plan.md`](docs/execution-plan.md) | Phased build plan, acceptance tests, risks |
 | `docs/database-schema.md` | Column-level schema _(to be written in Phase 0)_ |
 | `docs/api-design.md` | Endpoint contracts _(to be written in Phase 0)_ |
-| `docs/matching-methodology.md` | Scoring formula, evaluation results, limitations _(to be written in Phase 3)_ |
+| [`docs/matching-methodology.md`](docs/matching-methodology.md) | Scoring formula, evaluation results, limitations |
 
 ## License
 

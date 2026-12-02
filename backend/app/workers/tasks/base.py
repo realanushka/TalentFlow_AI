@@ -6,6 +6,8 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.embeddings.base import EmbeddingClient
+from app.ai.llm.base import LLMError
 from app.core.tenancy import TenantContext
 
 TaskFn = Callable[[AsyncSession, TenantContext, dict[str, Any]], Awaitable[None]]
@@ -27,3 +29,16 @@ class TaskSpec:
     on_start: TaskFn | None = None
     # Runs when the job finally fails (no retries left, or a PermanentTaskError).
     on_failure: FailureFn | None = None
+
+
+async def embed_or_raise(client: EmbeddingClient, texts: list[str]) -> list[list[float]]:
+    """Embed, turning non-retryable provider errors into a permanent failure."""
+    try:
+        vectors = await client.embed(texts)
+    except LLMError as exc:
+        if not exc.retryable:
+            raise PermanentTaskError(exc.code) from exc
+        raise
+    if len(vectors) != len(texts) or any(len(v) != client.dimensions for v in vectors):
+        raise PermanentTaskError("embedding_dimension_mismatch")
+    return vectors

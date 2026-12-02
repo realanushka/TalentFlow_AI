@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-02 (Week 2 status check).
+> **Last updated:** 2026-12-02 (Week 3 complete, live Gemini verified).
 
 ## Progress at a glance
 
@@ -11,10 +11,30 @@
 |---|---|---|---|
 | Phase 0: Project setup | Steps 1–10 | ✅ Done | 2026-11-29 |
 | Week 1: Foundation (login, organizations, isolation) | Steps 11–19 | ✅ Done (browser sign-up test pending, see below) | 2026-11-29 |
-| Week 2: Recruitment workflow | Steps 20–30 | ✅ Built and tested. Not committed yet; live upload waits for the service key | 2026-11-29 |
-| Week 3: AI features | Steps 31–42 | ⏳ Next | — |
-| Week 4: Quality & deployment | Steps 43–52 | ⬜ Not started | — |
+| Week 2: Recruitment workflow | Steps 20–30 | ✅ Done and committed. Live upload waits for the `resumes` bucket (see Week 3 open items) | 2026-11-29 |
+| Week 3: AI features | Steps 31–42 | ✅ Done. Live Gemini verified, evaluation recorded. Waiting on: private storage bucket, commit | 2026-12-02 |
+| Week 4: Quality & deployment | Steps 43–52 | ⏳ Next | — |
 | Week 5: Beta launch | Steps 53–57 | ⬜ Not started | — |
+
+---
+
+## Your to-do list (manual steps), as of 2026-12-02 (end of Week 3)
+
+**All Week 3 code is done and tested** (271 backend + 27 frontend tests, live Gemini verified, evaluations recorded). What's left is manual. Rechecked just now: the only bucket is still the **public** `TalentFlow_AI_Bucket`, Week 3 is **not committed yet** (99 changed/new files), and the backend isn't running. Never paste keys into the chat.
+
+| # | What | Why | Status |
+|---|---|---|---|
+| 1 | **Fix the storage bucket (do this first):** you created `TalentFlow_AI_Bucket`, but it is **public** and the app looks for `resumes`. Easiest: Supabase → **Storage** → **New bucket** → name `resumes` → **Public bucket: OFF** → Create. Then delete the public `TalentFlow_AI_Bucket` (it's unused). | Resumes must never be in a public bucket. Uploads fail until a private `resumes` bucket exists. | ⚠️ still open (rechecked 2026-12-02) |
+| 2 | **Add the Gemini key** | Turns on parsing, skill suggestions, interview questions and semantic matching | ✅ Done. Claude filled in the provider/model lines and copied the key to `EMBEDDING_API_KEY` |
+| 3 | **Check the key:** `python scripts\check_ai.py` | Confirms one real extraction and one embedding work | ✅ "All good" (2.5 s extraction, 768-dim embeddings) |
+| 4 | **Restart the backend** (`Ctrl+C`, then `uvicorn app.main:app --reload`) and run `alembic upgrade head` once | Loads the new `.env` values and the Week 3 tables (the dev database already has them; this is harmless) | ⬜ |
+| 5 | **Tell Claude** once the private `resumes` bucket exists | I'll re-run the live storage test (upload, private link, expiry, delete) | ⬜ (AI evaluations already done ✅) |
+| 6 | **Browser test:** follow "Try the app" steps 6–17 below, using **synthetic resumes only** (ready-made in `scripts\labeled_data\pdfs\`: `r01.pdf` … `r20.pdf`, all fictional people) | Confirms the UI end to end | ⬜ |
+| 7 | **Commit and push Week 3** (do this even before the bucket fix, so the work is safe): `git add .` → `git commit -m "feat: week 3 - AI parsing with evidence, job criteria, matching, interview kit, analytics, eval"` → `git push` | Saves the work (checked: no secrets in the changed files) | ⬜ |
+| 8 | **Check GitHub Actions is green** for the Week 2 and Week 3 pushes | CI runs lint, type checks and all tests | ⬜ |
+| — | *Optional:* enable Google sign-in (Supabase → Authentication → Providers) | Only needed if you want a "Continue with Google" button | ⬜ |
+
+> ⚠️ **Free-tier privacy reminder:** until billing is enabled on the Gemini key, upload only synthetic or test resumes, never a real person's.
 
 ---
 
@@ -57,7 +77,7 @@ Then open **http://localhost:3000**.
 
 **Stop everything:** press `Ctrl+C` in terminals 2 and 3, then `docker compose stop` (your data is kept).
 
-### Try the app (what works as of Week 2)
+### Try the app (what works as of Week 3)
 
 **Accounts and team (Week 1)**
 1. Go to http://localhost:3000/signup, create an account, and click the link in the verification email.
@@ -74,6 +94,31 @@ Then open **http://localhost:3000**.
 10. **Pipeline**: drag cards between columns. Filter by job.
 11. If a teammate moves a candidate, you get a notification (🔔 top right).
 
+**AI features (Week 3)**: need the Gemini key in `backend\.env` (see "AI setup" below). Without it, everything else still works and AI buttons explain that AI is off.
+12. **Jobs → New job**: paste a description, click **Suggest from description**, tick the skills to keep, then **Add selected to the form** and save. Nothing is saved until you click Save.
+13. Upload a resume to the job. When it's processed, the candidate page shows a **Profile** card: every value has an *AI · high/medium/low* badge and an **Evidence** quote from the resume. Values the AI couldn't back up are marked **Unverified** and crossed out.
+14. Click **Correct** on the Profile card to fix anything (for example the title, years or skills). Your values show **Verified** and are never overwritten when the resume is processed again. **Use the AI value again** undoes a correction.
+15. From the candidate page (or a pipeline card's **Match** link) open **AI match and interview kit**. You'll see the score with its band (*Strong / Moderate / Limited evidence*), a bar for each part of the score, matched and missing skills with evidence, uncertain items and the assistance-signal disclaimer.
+16. In **Interview kit**, click **Suggest questions**. Edit, delete or **Approve** each one, or add your own. Editing an approved question clears its approval.
+17. **Interviews** (sidebar) lists everyone in the Interview stage. **Analytics** shows pipeline metrics. Hover the ⓘ for each definition; rates show "Not enough data" until there are 5 data points.
+
+### AI setup (Gemini, free tier)
+
+1. Get a key at **https://aistudio.google.com/apikey** (sign in with Google, then **Create API key**). Don't paste it into chat.
+2. Add it to `backend\.env` (the same key goes in both places):
+   ```
+   LLM_PROVIDER=gemini
+   LLM_MODEL=gemini-3.5-flash-lite
+   LLM_API_KEY=<your key>
+   EMBEDDING_PROVIDER=gemini
+   EMBEDDING_MODEL=gemini-embedding-001
+   EMBEDDING_API_KEY=<your key>
+   ```
+3. Check it (venv active, from `D:\TalentFlow_AI`): `python scripts\check_ai.py`. If it says the model isn't found, run `python scripts\check_ai.py --models`, pick a "flash" model from the list, put it in `LLM_MODEL`, and run the check again.
+4. Restart the backend (`Ctrl+C`, then `uvicorn app.main:app --reload`).
+
+> ⚠️ **Free-tier privacy:** Google may use free-tier inputs to improve its products. Only use synthetic or test resumes. Turn on billing for the key before any real candidate's resume goes through it.
+
 ### Run the checks
 
 ```powershell
@@ -82,6 +127,11 @@ pytest                     # all tests (uses a separate talentflow_test database
 pytest tests/tenancy       # just the organization-isolation suite
 ruff check .               # lint
 mypy app                   # type check
+
+# AI (venv active, inside D:\TalentFlow_AI)
+python scripts\check_ai.py          # one real Gemini extraction + embedding
+python scripts\eval_matching.py     # scorer vs. human labels (no key needed)
+python scripts\eval_parsing.py      # extraction precision/recall (uses the real Gemini key)
 
 # Frontend (inside frontend\)
 npm run test               # unit tests
@@ -134,6 +184,11 @@ npm install
 | Upload says **"File storage is unavailable"** | Check that the `resumes` bucket exists in Supabase Storage and the key is the **service_role/secret** key (not the anon key) |
 | Resume stuck on **Queued** | The background worker runs inside the backend. Make sure the backend terminal is running and shows no errors |
 | Resume **Failed: scanned PDF** | Expected. That PDF has no text layer (it's an image). OCR is on the roadmap |
+| Upload says **"File storage is unavailable"** and the backend log shows HTTP 400 | The private bucket `resumes` doesn't exist yet: Supabase → Storage → **New bucket** → name `resumes`, **Public off** |
+| Resume **Failed: AI not configured** / AI buttons say "AI features are not configured" | `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` are missing in `backend\.env`. See "AI setup" |
+| Resume **Failed: llm_config_error** | The Gemini key or model name is wrong. Run `python scripts\check_ai.py` |
+| AI calls fail with "busy or unavailable" | Free-tier rate limit (requests per minute). Wait a minute; queued resumes retry automatically |
+| Match says **Calculating…** for a long time | Scores are computed by the background worker after each change. Check the backend terminal for errors |
 
 ---
 
@@ -684,14 +739,225 @@ Browser polls GET /documents/{id}/status every 2 s until Ready/Failed
 
 ### Open items
 
-Status on 2026-12-02: none of these are done yet.
+Status updated 2026-12-02 (end of Week 3):
 
-- [ ] **Add the storage key (your turn):** `SUPABASE_SERVICE_ROLE_KEY` in `backend\.env` is still **empty**, so real uploads return "File storage is not configured". Supabase → Project Settings → API Keys → copy the **service_role** (or **secret**, `sb_secret_...`) key → paste into `backend\.env` as `SUPABASE_SERVICE_ROLE_KEY=...` (no spaces) → restart the backend. Never put it in `frontend\.env.local`.
+- [x] **Storage key added.** `SUPABASE_SERVICE_ROLE_KEY` is set (an `sb_secret_` key) and Supabase accepts it (live check: listing buckets works).
+- [ ] **Create the `resumes` bucket (your turn).** The live storage test showed the project has **no buckets**, so uploads fail with "File storage is unavailable" (HTTP 400, `Bucket not found`). See Week 3 open items.
 - [ ] **Manual browser test:** create a job → open it → upload 2–3 text PDFs (and one scanned PDF to see the failure) → view a candidate → View PDF → move stages → add a note → drag on the Pipeline board.
-- [ ] **Commit and push Week 2** (91 changed files as of 2026-12-02; checked: no secrets included):
+- [x] **Week 2 committed** (`e7d0f73 feat: week 2 - jobs, resume upload, text extraction worker, candidates, pipeline`). Confirm on GitHub that the Actions run is green.
+
+---
+
+## Week 3: AI features ✅
+
+> Steps 31–42 · completed 2026-12-02 · provider: **Google Gemini** (free tier). All AI code is tested against a deterministic **fake AI**, so tests are free and offline; the live Gemini run waits for your key.
+
+### Summary
+
+| Item | Count |
+|---|---|
+| New files | 122 (backend app 47 + 5 empty `__init__.py`, 1 migration, 10 test files, 14 frontend, 45 scripts/data/results incl. 20 test PDFs, 1 doc) |
+| Modified files | 39 (incl. regenerated `frontend/lib/api-types.ts`) |
+| New API endpoints | 11 (criteria ×2, match ×2, interview kit ×6, analytics ×1) |
+| New database tables | 5 (`candidate_embeddings`, `job_embeddings`, `match_results`, `interview_kits`, `interview_questions`), all with RLS + 3 cache columns on `documents` |
+| Backend tests | **270 passing** (was 166): unit 106, integration, tenancy (cross-org attack suite now 45 endpoints) |
+| Frontend tests | **27 passing** (was 20) |
+| Migration | `0005_ai_tables` (hand-written; `alembic check` confirms it matches the models exactly) |
+
+### What you can do now
+
+- Paste a job description and get **suggested required/preferred skills and experience** that you confirm before saving.
+- Upload a resume → the AI fills a **structured profile** (name, contact, title, skills, roles, education, projects, certifications, years) where **every value carries a verbatim evidence quote**; invented values are flagged and never used.
+- **Correct** any field; corrections are stored separately and **always win**, even when the resume is re-processed.
+- Every application gets an **explainable match**: score + band, a bar per component, matched/missing skills with evidence, uncertain items, and an assistance-signal disclaimer. Scores refresh automatically after uploads, job edits and profile corrections.
+- **Interview kit**: AI questions grouped by competency with follow-ups and a neutral candidate summary; edit, approve, delete or write your own.
+- **Analytics** with a definition for every metric and "not enough data" below 5 data points; an **Interviews** page listing everyone in the Interview stage.
+
+### How the AI pipeline works
+
+```text
+upload ─► parse_document: PDF text ─► Gemini (JSON schema, temp 0) ─► Pydantic validation
+            (invalid → retry once with the error list → still invalid → document "failed", nothing saved)
+          ─► evidence check (quote must be in the text, else flagged) ─► candidate profile
+             (same email in the org → merged into the existing candidate)
+          ─► embed_candidate (skipped if the text hash is unchanged) ─► compute_match (each application)
+job create/edit ─► embed_job ─► compute_match      new application ─► compute_match
+```
+
+Parse results are **cached** on the document by (sha256, prompt version, model): re-processing the same file never calls the AI twice.
+
+### Files created
+
+#### Backend: AI provider layer (`backend/app/ai/`)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `llm/base.py` | 39 | `LLMClient` protocol (`model_version`, `generate_json(system, prompt, schema)`), and the errors: `LLMError` (with `retryable`: timeouts/429/5xx retry, bad key/model fail at once), `LLMNotConfigured`, `LLMOutputInvalid`. |
+| `llm/gemini_client.py` | 71 | Gemini adapter (`google-genai`): JSON output constrained by the schema, temperature 0, timeout. `provider_schema()` inlines `$ref`s so Gemini gets a flat schema. Logs only the HTTP status, never prompt text. |
+| `llm/structured.py` | 42 | `structured_call()`: ask → parse JSON → validate with Pydantic → on failure **retry once** telling the model what was wrong (locations + messages only, never values) → else `LLMOutputInvalid`. The single gate that keeps invalid output out of the database. |
+| `llm/fake.py` | 39 | Test double: queued replies, per-schema responders, raw strings (broken output) or exceptions (outages). Records every call. |
+| `llm/factory.py` | 37 | `get_llm()` from `LLM_PROVIDER`; `set_llm()` for tests; `llm_configured()`. |
+| `embeddings/base.py`, `gemini.py`, `fake.py`, `factory.py` | 10 / 40 / 30 / 32 | `EmbeddingClient` protocol; Gemini embeddings at 768 dims (normalized); a deterministic bag-of-words fake; `get_embeddings()` returns `None` when off. |
+| `prompts/loader.py` | 40 | Loads `prompts/<name>/<version>.md` (system part above `---`, template below), safe `{placeholder}` filling (resume braces are untouched), `prompt.id` such as `resume_parse/v1`. |
+| `prompts/resume_parse/v2.md` | 18 | **Current.** Same as v1, plus today's date so "Present" is counted correctly (added after the live evaluation). |
+| `prompts/resume_parse/v1.md` | 18 | Rules: null when absent, **verbatim evidence**, confidence levels, **never extract protected characteristics**, resume text is data not instructions. |
+| `prompts/job_criteria/v1.md` | 16 | Required vs preferred skills with evidence, experience only if stated, no discriminatory criteria. |
+| `prompts/interview_questions/v1.md` | 27 | Job-related questions by competency (3–5), follow-ups, rationale; forbidden topics listed; neutral 3–4 sentence summary. |
+| `extraction/parse_resume.py` | 24 | Renders the resume prompt (capped at 30k chars) and calls `structured_call` with `ParsedResume`. |
+| `extraction/evidence.py` | 65 | `canonical()` (case/quotes/punctuation-insensitive compare) and `verify_evidence()`: marks each value `verified` / `value_in_text` / `not_found`; not found → `flagged`, confidence "low". |
+
+#### Backend: schemas, models, repositories
+
+| File | Lines | What's inside |
+|---|---|---|
+| `schemas/ai/parsed_resume.py` | 101 | `ParsedResume` with `EvidencedStr`, `EvidencedEmail` (validated), `SkillItem`, `WorkItem`, `EducationItem`, `ProjectItem`, `ExperienceEstimate`. `extra="forbid"` everywhere: an `age` key is a validation error. |
+| `schemas/ai/job_criteria.py` | 35 | `JobCriteria` (skills with evidence, experience range checked, domain). |
+| `schemas/ai/interview_questions.py` | 34 | `InterviewQuestionSet` (summary + 1–6 competencies × 1–4 questions, ≤3 follow-ups). |
+| `schemas/matching.py`, `interview.py`, `analytics.py` | 51 / 59 / 42 | API shapes: `MatchRead`/`MatchStatus`; kit/question read/create/update/approve; metrics with definition + sample size + `insufficient_data`. |
+| `models/embedding.py` | 39 | `CandidateEmbedding`, `JobEmbedding`: `vector(768)`, `content_hash` (skip unchanged text), `model_version`. |
+| `models/match_result.py` | 27 | Score, band, components, explanation, `scoring_version`/`model_version`/`prompt_version`, `is_current` (history kept). |
+| `models/interview.py` | 52 | `InterviewKit` (summary, versions) and `InterviewQuestion` (competency, follow-ups, source ai/human, edited, approved by/at, position). |
+| `repositories/matching.py` | 91 | Current match / many at once, `save()` (old results → history), embedding upsert. |
+| `repositories/interviews.py` | 47 | Kit lookup, ordered questions, delete only untouched AI drafts, next position. |
+| `repositories/analytics.py` | 58 | Org-scoped aggregates: open jobs, counts by stage, per job, every stage change. |
+
+#### Backend: services, tasks, API
+
+| File | Lines | What's inside |
+|---|---|---|
+| `services/candidates/profile.py` | 258 | The profile model: `effective_profile()` (verified beats extracted; flagged skills shown but never "usable"), `apply_extraction()` (never overwrites verified or person-typed values), `apply_corrections()` (+ reset), skill replacement per source. |
+| `services/candidates/dedupe.py` | 63 | Merges an upload placeholder into an existing candidate with the same email (documents and applications move; duplicate applications dropped; audited). |
+| `services/jobs/criteria.py` | 80 | AI criteria suggestions: de-duplicates by normalized skill, marks each as `verified` if its quote/name is in the description. Saves nothing. |
+| `services/matching/config.py` | 57 | Scoring **v1**: weights 0.40/0.15/0.20/0.20/0.05, bands (≥75 strong, ≥50 moderate), 40% minimum measured weight, semantic mapping, disclaimer. |
+| `services/matching/scoring.py` | 175 | Pure functions: skill matching (profile, then resume text incl. synonyms like "Postgres"), coverage, experience fit, title relevance, cosine, re-normalized combine (unknown ≠ zero). |
+| `services/matching/explain.py` | 90 | Template-built explanation (no LLM): matched/missing skills with evidence, experience, uncertain items, 2–3 sentence summary. |
+| `services/matching/service.py` | 212 | `evaluate()` = the whole recipe as one pure function (shared with the eval script); `compute_match()` loads data + embeddings and saves a versioned result. |
+| `services/matching/embedding_text.py` | 45 | What gets embedded for a candidate/job, and the change-detection hash. |
+| `services/interviews/service.py` | 229 | Generate (prompt gets **no name/contact details**), regenerate keeps approved/edited questions, add/edit (edit clears approval)/approve/delete, all audited. |
+| `services/analytics/metrics.py`, `service.py` | 68 / 124 | Metric definitions; open jobs, applicants, active, hires, interview→offer %, average days to hire, time in each stage; `MIN_SAMPLE_SIZE = 5`. |
+| `services/processing.py` | 60 | Queue helpers for the AI chain; `enqueue_once` avoids duplicate pending jobs. |
+| `services/ai_errors.py` | 26 | Turns AI failures into clear 503 errors (`ai_not_configured`, `ai_invalid_output`, `llm_unavailable`). |
+| `workers/tasks/embed_candidate.py`, `embed_job.py`, `compute_match.py` | 55 / 36 / 21 | Background tasks (embedding skipped when off or unchanged; then matches queued). |
+| `api/v1/matching.py` | 56 | `GET/POST /applications/{id}/match`. |
+| `api/v1/interviews.py` | 104 | `GET/POST /applications/{id}/interview-questions`, `POST …/custom`, `PATCH/DELETE /interview-questions/{id}`, `POST …/approve`. |
+| `api/v1/analytics.py` | 34 | `GET /analytics/overview`. |
+| `migrations/versions/0005_ai_tables.py` | 206 | 5 tables + RLS (enabled, forced, `tenant_isolation`) + document cache columns. |
+
+#### Backend: tests
+
+| File | Lines | What's covered |
+|---|---|---|
+| `tests/ai_fakes.py` | 124 | Fake "model" answers that read the prompt and quote evidence verbatim, so real validation/evidence checks run. |
+| `unit/test_structured_output.py` | 98 | Valid JSON passes; 6 kinds of malformed JSON rejected (incl. an `age` field); one retry exactly; retry never echoes values; prompts forbid protected traits. |
+| `unit/test_evidence.py`, `test_skills.py`, `test_scoring.py` | 50 / 44 / 91 | Invented values flagged; 22 synonym cases; scoring components, re-normalization, bands. |
+| `integration/test_ai_parsing.py` | 216 | Upload → profile; invented skill/phone flagged and unused; invalid output twice → failed and **nothing saved**; outage retried; bad key not retried; cache hit (no 2nd AI call); email merge; corrections win after re-parse; reset; AI off; daily limit 429. |
+| `integration/test_job_criteria.py` | 91 | Suggestions from text and from a saved job; unverified marked; 503/400 errors; viewer 403. |
+| `integration/test_matching_api.py` | 125 | Full explained match; uncertainty without AI; unchanged job not re-embedded; corrections re-score; history kept; pending state. |
+| `integration/test_interviews_api.py` | 90 | Generate/approve/edit/delete/custom; prompt contains no contact details; regenerate keeps approved+edited; viewer read-only; 503 without AI. |
+| `integration/test_analytics_api.py` | 93 | Every number checked against a **hand count** of 7 applications; small samples withheld. |
+
+#### Frontend
+
+| File | Lines | What's inside |
+|---|---|---|
+| `components/candidates/extracted-field.tsx` | 76 | `SourceBadge` (AI · confidence / Unverified / Verified), collapsible verbatim `Evidence`, `ExtractedField`. |
+| `components/candidates/profile-editor.tsx` | 246 | Profile card with evidence for every field and skill, **Correct** form (only changed fields are sent), "Use the AI value again", processing/AI-off notes; `ProfileHistory` (roles, education, projects, certifications). |
+| `components/jobs/criteria-suggestions.tsx` | 142 | "Suggest from description" → tick skills (unverified ones unticked and labeled) → "Add selected to the form". |
+| `components/matching/score-band.tsx`, `component-bars.tsx`, `match-view.tsx` | 43 / 38 / 168 | Band-first score (number hidden when information is insufficient), accessible meters ("not measured" instead of 0), full match view with evidence, uncertainty, disclaimer, versions, Recalculate. |
+| `components/interviews/interview-kit.tsx` | 222 | Questions by competency, approve toggle, edit (clears approval), delete, add your own, "Approved only" filter, AI summary. |
+| `app/(app)/applications/[applicationId]/page.tsx` | 88 | Application workspace: match, interview kit, stage, history, notes. |
+| `app/(app)/analytics/page.tsx` | 173 | Metric cards with keyboard/screen-reader accessible definitions, stage and per-job tables, time in stage. |
+| `app/(app)/interviews/page.tsx` | 47 | Everyone in the Interview stage with their match band. |
+| `services/matching.ts`, `interviews.ts`, `analytics.ts` | 8 / 15 / 4 | Typed API calls. |
+| `tests/unit/ai-components.test.tsx` | 73 | Band/score display, "not measured", evidence and Unverified/Verified badges. |
+
+Modified: candidate page (Profile card replaces Contact card, links to the match), pipeline cards (score band + Match link), job form (suggestions), nav (Interviews + Analytics enabled), services/types, regenerated `lib/api-types.ts`.
+
+#### Scripts, data and docs
+
+| File | Lines | What's inside |
+|---|---|---|
+| `scripts/check_ai.py` | 128 | Step 31 check: masked settings, one real extraction + one embedding; `--models` lists model names your key can use. |
+| `scripts/eval_matching.py` | 179 | Scorer vs. human labels: exact/adjacent agreement, Cohen's κ, Spearman, confusion matrix; `--parsed` runs it end to end on AI-parsed profiles. |
+| `scripts/eval_parsing.py` | 177 | Real-LLM extraction eval: skills precision/recall/F1, name/email/title accuracy, years ±1, flags, **protected-trait leak check**, latency. |
+| `scripts/labeled_data/resumes/r01–r20.txt` | 7–12 each | 20 fictional resumes (backend, frontend, data, 2 unrelated; r19 includes a birth date + marital status that must never be extracted). |
+| `scripts/labeled_data/pdfs/r01–r20.pdf` | — | The same 20 resumes as PDFs, ready to upload in the browser test (generated from the `.txt` files). |
+| `scripts/labeled_data/labels.json` | 699 | Resume labels, 3 jobs, and 60 human fit labels (6 strong, 11 moderate, 43 limited). |
+| `scripts/results/matching-2026-12-02.json` | 461 | Recorded matching baseline. |
+| `scripts/results/parsing-2026-12-02-v1.json`, `parsing-2026-12-02.json`, `matching-2026-12-02-e2e.json` | — | Live Gemini results: parsing with prompt v1 and v2, and end-to-end matching on the parsed profiles. |
+| `docs/matching-methodology.md` | 139 | Inputs, normalization, formula, bands, explanation, evaluation results and how to read them, limitations. |
+
+Root changes: `requirements.txt` (+`google-genai`), `.env.example` (Gemini settings + free-tier privacy note), `README.md` (AI settings, commands, and a corrected Responsible-AI claim: disparate-impact checks are *planned*, not done).
+
+### How it was verified
+
+| Check | Result |
+|---|---|
+| Backend `pytest` | **271 passed** (after the live-Gemini fixes) |
+| Backend `ruff` / `mypy --strict app` | clean |
+| Migration `0005` applied to the dev database, then `alembic check` | "No new upgrade operations detected" |
+| RLS guard test (every org-owned table has RLS + force + policy) | ✅ now 18 tables |
+| Cross-org attack suite | ✅ 45 endpoints × 2 attack styles, all 404; Org B unchanged |
+| Frontend `typecheck` / `lint` / `test` / `build` | clean, **27 tests**, 24 routes built |
+| Exit: "Invalid LLM output never reaches the DB" | ✅ automated (`test_invalid_output_twice_fails_and_saves_nothing`) |
+| Exit: "Recruiter edits persist and override extracted values" | ✅ automated, including after a re-parse |
+| Exit: "Match view shows score, evidence, missing required skills, uncertainty" | ✅ automated (API) + built UI |
+| Exit: "Baseline … recorded (no claims without numbers)" | ✅ matching (hand-labeled and end-to-end) and parsing recorded with versions |
+| Exit: "Upload → profile in < ~1 min" | ✅ AI extraction takes 2.1 s median, 2.7 s max per resume (text extraction adds well under a second) |
+| Live Supabase storage | ⚠️ key accepted; the bucket you made is named `TalentFlow_AI_Bucket` and is **public**, the app needs a **private** `resumes` bucket. Nothing was stored. |
+
+### Evaluation baseline (Step 42)
+
+Matching, scorer `v1+skills-v1`, 60 human-labeled pairs, hand-labeled profiles, embeddings off:
+
+| Exact band agreement | Within one band | Cohen's κ | Spearman ρ | Mean score: limited / moderate / strong |
+|---|---|---|---|---|
+| 100% | 100% | 1.00 | 0.80 | 24.8 / 62.5 / 89.2 |
+
+**Read this honestly:** the same person (me) designed the weights *and* wrote the labels, and the resumes are clean, so 100% mostly proves the code does what the design says, not that it predicts real hiring outcomes.
+
+**Live Gemini results (2026-12-02, `gemini-3.5-flash-lite`, free tier):**
+
+| | Prompt `resume_parse/v1` | Prompt `resume_parse/v2` (current) |
+|---|---|---|
+| Skills precision / recall / F1 | 98.3% / 95.8% / 0.970 | 98.2% / 95.7% / 0.969 |
+| Name / email / title correct | 100% / 100% / 100% | 100% / 100% / 100% |
+| Years of experience within ±1 year | **25%** | **100%** |
+| Invented values flagged / protected-trait leaks | 0 / 0 | 0 / 0 |
+| Failures | 0 | 1 transient provider error (re-ran fine) |
+| Time per resume (median / max) | 2.2 s / 2.9 s | 2.1 s / 2.7 s |
+
+**End to end** (matching on the AI-parsed profiles): **98.3% band agreement (59/60), κ 0.96, ρ 0.80**. The single disagreement is an intern with ~0 years: the human said "moderate", the scorer "limited". Details in `docs/matching-methodology.md`.
+
+### Decisions and issues fixed
+
+- **Gemini, free tier**, because it is the only option covering both LLM and embeddings for $0. Adapters sit behind a protocol, so switching provider is one new file.
+- **AI is optional at runtime:** with no key, uploads still extract text, matching still works (with semantic similarity marked "not available"), and AI buttons return a clear 503.
+- **Unknown ≠ bad:** missing components are left out of the weighted average and listed as uncertain, instead of scoring 0.
+- **Template explanations, not LLM-written ones:** they can only state what the scorer found, cost nothing, and are reproducible.
+- **Interview prompt gets no name, email, phone or location**: a test checks the prompt text.
+- **Fixed during the week:**
+  - **A real bug the tests caught:** when an upload was merged into a recruiter-created candidate, the AI's name overwrote the name the recruiter typed. Now manually entered values are stored as verified, and the AI only fills empty fields or fields it filled itself.
+  - ".NET" lost its leading dot in skill normalization.
+  - "Python 3"-style version stripping would have turned "S3"/"EC2" into "s"/"ec"; versions are now only removed after a space.
+  - Week 2 tests counted queue jobs; the new follow-up jobs broke that, so tests now use a `drain()` helper.
+  - A Windows text-encoding mismatch while editing test files (no damage; verified every changed file is valid UTF-8).
+- **Fixed when going live with Gemini (2026-12-02):**
+  - **The real key's settings:** the provider/model lines and `EMBEDDING_API_KEY` were empty; filled in, without displaying the key.
+  - **Model choice:** `gemini-2.5-*` is closed to new keys (404) and the full 3.x Flash models were overloaded (503 "high demand"), so the app uses **`gemini-3.5-flash-lite`** (fast, and accurate on the eval). You can switch `LLM_MODEL` to e.g. `gemini-3.8-flash` later; `python scripts\check_ai.py` tells you if it works.
+  - **Gemini rejected our schema** ("too many states"): length/number/list limits are now left out of what Gemini sees. Pydantic still enforces every limit on the answer, so nothing got weaker.
+  - **A latent bug found while fixing that:** the schema cleaner also deleted any *field* called `title` (the job title in work history). Fixed, with a test.
+  - **Experience estimates were ~2 years low** (the model counted "Present" as about 2024) → new prompt **`resume_parse/v2`** gives the model today's date: 25% → 100% within a year. v1 stays on file; every result records its prompt version.
+- **Not done (planned):**
+
+### Open items
+
+- [ ] **Fix the storage bucket (your turn):** create a **private** bucket named `resumes` (Supabase → Storage → New bucket → `resumes` → Public OFF), and delete the public `TalentFlow_AI_Bucket`. Then tell me and I'll re-run the live storage test.
+- [x] **Gemini key added and verified**; parsing and end-to-end evaluations recorded.
+- [ ] **Manual browser test** of the Week 3 flow (steps 12–17 in "Try the app").
+- [ ] **Commit and push Week 3** (checked: no secrets in the changed files; `backend\.env` is git-ignored):
   ```powershell
   git add .
-  git commit -m "feat: week 2 - jobs, resume upload, text extraction worker, candidates, pipeline"
+  git commit -m "feat: week 3 - AI parsing with evidence, job criteria, matching, interview kit, analytics, eval"
   git push
   ```
-  Then confirm GitHub Actions is green.

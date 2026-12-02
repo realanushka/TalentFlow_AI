@@ -1,0 +1,8 @@
+Omar Haddad
+BI Developer
+omar.haddad@example.com
+Skills: SQL, Power BI, Excel, DAX, SSIS
+Experience
+BI Developer, Fabrikam Finance (2020 - Present)
+- Power BI reports with DAX; SSIS pipelines into SQL Server
+- Excel models for the finance team

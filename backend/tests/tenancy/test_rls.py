@@ -46,7 +46,7 @@ async def test_every_org_owned_table_has_rls() -> None:
                         WHERE i.table_schema = 'public' AND i.table_name = c.relname
                           AND i.column_name = 'organization_id')
     """)
-    assert len(rows) >= 13  # 3 identity tables + 10 recruitment tables (so far)
+    assert len(rows) >= 18  # 3 identity + 10 recruitment + 5 AI tables (so far)
     missing = [
         name for name, enabled, forced, policy in rows if not (enabled and forced and policy)
     ]

@@ -1,0 +1,461 @@
+{
+  "scoring_version": "v1+skills-v1",
+  "weights": {
+    "required_skills": 0.4,
+    "preferred_skills": 0.15,
+    "experience": 0.2,
+    "semantic": 0.2,
+    "title": 0.05
+  },
+  "embeddings": null,
+  "profiles": "AI-parsed profiles",
+  "pairs": 60,
+  "exact_agreement": 0.9833,
+  "adjacent_agreement": 1.0,
+  "cohen_kappa": 0.9616,
+  "spearman": 0.7953,
+  "mean_score_by_label": {
+    "limited": 23.8,
+    "moderate": 62.5,
+    "strong": 89.8
+  },
+  "confusion": {
+    "limited": {
+      "limited": 43,
+      "moderate": 0,
+      "strong": 0
+    },
+    "moderate": {
+      "limited": 1,
+      "moderate": 10,
+      "strong": 0
+    },
+    "strong": {
+      "limited": 0,
+      "moderate": 0,
+      "strong": 6
+    }
+  },
+  "rows": [
+    {
+      "job": "j1",
+      "resume": "r01",
+      "label": "strong",
+      "score": 100,
+      "band": "strong"
+    },
+    {
+      "job": "j1",
+      "resume": "r02",
+      "label": "moderate",
+      "score": 71,
+      "band": "moderate"
+    },
+    {
+      "job": "j1",
+      "resume": "r03",
+      "label": "limited",
+      "score": 42,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r04",
+      "label": "moderate",
+      "score": 68,
+      "band": "moderate"
+    },
+    {
+      "job": "j1",
+      "resume": "r05",
+      "label": "strong",
+      "score": 81,
+      "band": "strong"
+    },
+    {
+      "job": "j1",
+      "resume": "r06",
+      "label": "moderate",
+      "score": 62,
+      "band": "moderate"
+    },
+    {
+      "job": "j1",
+      "resume": "r07",
+      "label": "strong",
+      "score": 84,
+      "band": "strong"
+    },
+    {
+      "job": "j1",
+      "resume": "r08",
+      "label": "limited",
+      "score": 28,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r09",
+      "label": "limited",
+      "score": 16,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r10",
+      "label": "limited",
+      "score": 28,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r11",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r12",
+      "label": "limited",
+      "score": 24,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r13",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r14",
+      "label": "limited",
+      "score": 38,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r15",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r16",
+      "label": "limited",
+      "score": 38,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r17",
+      "label": "limited",
+      "score": 0,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r18",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r19",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j1",
+      "resume": "r20",
+      "label": "limited",
+      "score": 0,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r01",
+      "label": "limited",
+      "score": 28,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r02",
+      "label": "limited",
+      "score": 24,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r03",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r04",
+      "label": "limited",
+      "score": 24,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r05",
+      "label": "moderate",
+      "score": 74,
+      "band": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r06",
+      "label": "limited",
+      "score": 24,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r07",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r08",
+      "label": "strong",
+      "score": 96,
+      "band": "strong"
+    },
+    {
+      "job": "j2",
+      "resume": "r09",
+      "label": "moderate",
+      "score": 64,
+      "band": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r10",
+      "label": "moderate",
+      "score": 69,
+      "band": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r11",
+      "label": "limited",
+      "score": 34,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r12",
+      "label": "strong",
+      "score": 84,
+      "band": "strong"
+    },
+    {
+      "job": "j2",
+      "resume": "r13",
+      "label": "moderate",
+      "score": 62,
+      "band": "moderate"
+    },
+    {
+      "job": "j2",
+      "resume": "r14",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r15",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r16",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r17",
+      "label": "limited",
+      "score": 0,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r18",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r19",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j2",
+      "resume": "r20",
+      "label": "limited",
+      "score": 0,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r01",
+      "label": "limited",
+      "score": 34,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r02",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r03",
+      "label": "limited",
+      "score": 38,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r04",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r05",
+      "label": "limited",
+      "score": 34,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r06",
+      "label": "limited",
+      "score": 34,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r07",
+      "label": "limited",
+      "score": 34,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r08",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r09",
+      "label": "limited",
+      "score": 25,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r10",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r11",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r12",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r13",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r14",
+      "label": "strong",
+      "score": 94,
+      "band": "strong"
+    },
+    {
+      "job": "j3",
+      "resume": "r15",
+      "label": "moderate",
+      "score": 52,
+      "band": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r16",
+      "label": "moderate",
+      "score": 56,
+      "band": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r17",
+      "label": "moderate",
+      "score": 44,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r18",
+      "label": "moderate",
+      "score": 66,
+      "band": "moderate"
+    },
+    {
+      "job": "j3",
+      "resume": "r19",
+      "label": "limited",
+      "score": 21,
+      "band": "limited"
+    },
+    {
+      "job": "j3",
+      "resume": "r20",
+      "label": "limited",
+      "score": 18,
+      "band": "limited"
+    }
+  ]
+}

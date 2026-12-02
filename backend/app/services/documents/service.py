@@ -2,11 +2,12 @@
 
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.errors import NotFound
+from app.core.errors import NotFound, TooManyRequests
 from app.core.tenancy import TenantContext
 from app.models.document import Document
 from app.models.enums import DocumentStatus
@@ -18,10 +19,9 @@ from app.repositories.processing_jobs import ProcessingJobRepository
 from app.services.audit.service import record
 from app.services.documents.validation import validate_pdf
 from app.services.pipeline.service import create_application
+from app.services.processing import PARSE_DOCUMENT
 from app.storage.base import StorageClient
 from app.storage.paths import resume_path
-
-PARSE_DOCUMENT = "parse_document"
 
 
 @dataclass
@@ -54,7 +54,16 @@ async def upload_resume(
         application_id = await _ensure_application(session, ctx, job_id, existing.candidate_id)
         return UploadResult(existing, application_id, duplicate=True)
 
-    # The real name/email arrive with AI parsing in Week 3 (and are de-duplicated then).
+    # Cost control: each new file costs one AI parse. Duplicates above don't count.
+    queue = ProcessingJobRepository(session, ctx)
+    midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    if await queue.count_since(PARSE_DOCUMENT, midnight) >= settings.ORG_DAILY_PROCESSING_LIMIT:
+        raise TooManyRequests(
+            "Your organization reached today's resume processing limit. Try again tomorrow.",
+            code="daily_limit_reached",
+        )
+
+    # Name and email arrive with AI parsing (duplicates by email are merged then).
     candidate = await CandidateRepository(session, ctx).add(created_by=ctx.user_id)
     document_id = uuid.uuid4()
     path = resume_path(ctx.org_id, candidate.id, document_id)
@@ -72,9 +81,7 @@ async def upload_resume(
     )
     # Rows first, file second: if storage fails, the transaction rolls back and nothing is left.
     await storage.upload(path, pdf.data, "application/pdf")
-    await ProcessingJobRepository(session, ctx).enqueue(
-        PARSE_DOCUMENT, {"document_id": str(document.id)}
-    )
+    await queue.enqueue(PARSE_DOCUMENT, {"document_id": str(document.id)})
     await record(
         session,
         ctx,

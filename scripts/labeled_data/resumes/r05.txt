@@ -1,0 +1,10 @@
+Sofia Martins
+Full-Stack Engineer · sofia.martins@example.com · Lisbon
+Skills: Python, FastAPI, PostgreSQL, Docker, React, TypeScript, JavaScript, CSS, AWS
+Experience
+Full-Stack Engineer at Proseware (2021 - Present)
+- Built REST APIs with FastAPI and PostgreSQL, deployed with Docker on AWS
+- Built React and TypeScript front ends with responsive CSS
+Web Developer at Wingtip Studio (2019 - 2021)
+- JavaScript and CSS for client websites
+Education: Licenciatura in Informatics, 2019

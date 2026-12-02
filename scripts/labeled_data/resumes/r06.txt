@@ -1,0 +1,10 @@
+Chen Wei
+Site Reliability Engineer
+chen.wei@example.com
+Skills: Kubernetes, Terraform, AWS, Docker, Python, Prometheus, Linux
+Experience
+Site Reliability Engineer, Margie's Travel Tech (2020 - Present)
+- Ran 40 Kubernetes clusters on AWS managed with Terraform
+- Wrote Python automation and Prometheus alerting
+Systems Administrator, City Power & Light IT (2017 - 2020)
+- Linux servers, Docker migration

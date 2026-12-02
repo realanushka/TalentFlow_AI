@@ -2,9 +2,9 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, EmailStr, StringConstraints, field_validator
+from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
 
 from app.models.enums import DocumentStatus, PipelineStage
 
@@ -23,12 +23,26 @@ class CandidateCreate(BaseModel):
         return v.lower() if v else None
 
 
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+SkillName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+CorrectableField = Literal[
+    "full_name", "email", "phone", "location", "headline", "total_experience_years", "skills"
+]
+
+
 class CandidateUpdate(BaseModel):
-    """Contact details. Week 3 adds corrections to AI-extracted fields."""
+    """Recruiter corrections. Only the fields you send change; they are stored as verified
+    values that always win over AI-extracted ones. `reset` removes a correction so the
+    extracted value is shown again."""
 
     full_name: Name | None = None
     email: EmailStr | None = None
     phone: Phone | None = None
+    location: ShortText | None = None
+    headline: ShortText | None = None
+    total_experience_years: float | None = Field(default=None, ge=0, le=60)
+    skills: list[SkillName] | None = Field(default=None, max_length=100)
+    reset: list[CorrectableField] = Field(default_factory=list)
 
     @field_validator("email")
     @classmethod
@@ -64,6 +78,48 @@ class CandidateApplication(BaseModel):
     stage_changed_at: datetime
 
 
+class ProfileField(BaseModel):
+    value: str | float | None
+    source: Literal["extracted", "recruiter"] | None
+    evidence: str | None
+    confidence: str | None
+    flagged: bool
+
+
+class ProfileSkill(BaseModel):
+    name: str
+    source: str
+    evidence: str | None
+    confidence: str | None
+    flagged: bool
+
+
+class ExtractionInfo(BaseModel):
+    status: str | None  # "parsed" | "ai_off" | None (not processed yet)
+    prompt_version: str | None
+    model_version: str | None
+    flagged_count: int
+    parsed_at: str | None
+    email_conflict: bool
+
+
+class CandidateProfile(BaseModel):
+    full_name: ProfileField
+    email: ProfileField
+    phone: ProfileField
+    location: ProfileField
+    headline: ProfileField
+    total_experience_years: ProfileField
+    experience_reasoning: str | None
+    skills: list[ProfileSkill]
+    skills_source: str | None
+    work_history: list[dict[str, Any]]
+    education: list[dict[str, Any]]
+    projects: list[dict[str, Any]]
+    certifications: list[dict[str, Any]]
+    extraction: ExtractionInfo
+
+
 class CandidateRead(BaseModel):
     id: uuid.UUID
     display_name: str
@@ -76,6 +132,7 @@ class CandidateRead(BaseModel):
     documents: list[DocumentSummary]
     applications: list[CandidateApplication]
     extracted_text: str | None
+    profile: CandidateProfile
 
 
 class DocumentUploadResponse(BaseModel):

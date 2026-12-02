@@ -6,6 +6,7 @@ import { useState, type DragEvent } from "react";
 
 import { PageHeader } from "@/components/common/page-header";
 import { ErrorState } from "@/components/layout/states";
+import { ScoreBand } from "@/components/matching/score-band";
 import { useStageMove } from "@/components/pipeline/stage-mover";
 import { usePermissions } from "@/hooks/use-permissions";
 import { errorMessage } from "@/lib/api-client";
@@ -110,11 +111,19 @@ export default function PipelinePage() {
                       canMove && card.stage !== "hired" && "cursor-grab active:cursor-grabbing",
                     )}
                   >
-                    <Link href={`/candidates/${card.candidate_id}`} className="font-medium hover:underline">
-                      {card.candidate_name}
-                    </Link>
+                    <div className="flex items-start justify-between gap-2">
+                      <Link href={`/candidates/${card.candidate_id}`} className="min-w-0 truncate font-medium hover:underline">
+                        {card.candidate_name}
+                      </Link>
+                      <ScoreBand score={card.match_score} band={card.match_band} size="sm" />
+                    </div>
                     <p className="truncate text-xs text-muted-foreground">{card.job_title}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{daysSince(card.stage_changed_at)}d in stage</p>
+                    <p className="mt-1 flex justify-between text-xs text-muted-foreground">
+                      <span>{daysSince(card.stage_changed_at)}d in stage</span>
+                      <Link href={`/applications/${card.application_id}`} className="hover:text-foreground hover:underline">
+                        Match
+                      </Link>
+                    </p>
                   </article>
                 ))}
                 {col.cards.length === 0 && <p className="px-1 py-4 text-center text-xs text-muted-foreground">Empty</p>}

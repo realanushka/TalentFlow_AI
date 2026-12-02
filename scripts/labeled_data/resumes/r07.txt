@@ -1,0 +1,11 @@
+Hannah Fischer
+Backend Developer | hannah.fischer@example.com | Berlin
+Skills
+Python, FastAPI, PostgreSQL, Redis, Docker, Celery, REST APIs
+Experience
+Backend Developer, Alpine Ridge Software (2022 - Present)
+- Built REST APIs in FastAPI backed by PostgreSQL; background jobs with Celery and Redis
+- Introduced Docker-based local development
+Python Developer, Graphic Design Institute (2021 - 2022)
+- Python data import tools
+Education: BSc Informatik, 2021

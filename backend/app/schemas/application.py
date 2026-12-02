@@ -23,6 +23,8 @@ class ApplicationRead(BaseModel):
     stage: PipelineStage
     stage_changed_at: datetime
     created_at: datetime
+    match_score: int | None = None
+    match_band: str | None = None
 
 
 class StageChange(BaseModel):
@@ -50,6 +52,8 @@ class BoardCard(BaseModel):
     job_title: str
     stage: PipelineStage
     stage_changed_at: datetime
+    match_score: int | None = None
+    match_band: str | None = None
 
 
 class BoardColumn(BaseModel):

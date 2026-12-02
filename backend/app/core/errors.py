@@ -56,6 +56,14 @@ class Conflict(AppError):
     status, code, title = 409, "conflict", "Conflict"
 
 
+class TooManyRequests(AppError):
+    status, code, title = 429, "rate_limited", "Too many requests"
+
+
+class ServiceUnavailable(AppError):
+    status, code, title = 503, "service_unavailable", "Service unavailable"
+
+
 class Gone(AppError):
     status, code, title = 410, "gone", "No longer available"
 

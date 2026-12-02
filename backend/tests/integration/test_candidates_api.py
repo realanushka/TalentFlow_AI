@@ -4,9 +4,8 @@ import uuid
 
 from httpx import AsyncClient
 
-from app.workers import runner
 from tests.conftest import ApiUser, owner_sql
-from tests.factories import create_application, create_candidate, create_job, upload
+from tests.factories import create_application, create_candidate, create_job, drain, upload
 
 
 async def test_create_and_dedupe_by_email(
@@ -54,7 +53,7 @@ async def test_search(client: AsyncClient, user_a: ApiUser, org_a: uuid.UUID) ->
 
 async def test_detail_and_update(client: AsyncClient, user_a: ApiUser, org_a: uuid.UUID) -> None:
     body = (await upload(client, user_a, org_a)).json()
-    await runner.run_once()
+    await drain()
     url = f"/api/v1/candidates/{body['candidate_id']}"
     r = await client.patch(
         url,

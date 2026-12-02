@@ -13,6 +13,18 @@ from app.models.job import Job, JobSkill
 from app.repositories.jobs import JobRepository
 from app.services.audit.service import record
 from app.services.matching.skills import clean_skill, normalize_skill
+from app.services.processing import refresh_job
+
+# Changing any of these changes the job's embedding and/or every match score for it.
+MATCH_FIELDS = {
+    "title",
+    "description",
+    "department",
+    "experience_min",
+    "experience_max",
+    "required_skills",
+    "preferred_skills",
+}
 
 # draft → open → paused ⇄ open → closed; closed jobs can be re-opened.
 ALLOWED_STATUS_CHANGES: dict[JobStatus, frozenset[JobStatus]] = {
@@ -99,6 +111,7 @@ async def create_job(session: AsyncSession, ctx: TenantContext, data: dict[str, 
     session.add(job)
     await session.flush()
     await record(session, ctx, "job.created", "job", job.id)
+    await refresh_job(session, ctx, job.id)
     return job
 
 
@@ -127,6 +140,8 @@ async def update_job(
         )
     await session.flush()
     await record(session, ctx, "job.updated", "job", job.id, {"fields": ",".join(sorted(changes))})
+    if MATCH_FIELDS & changes.keys():
+        await refresh_job(session, ctx, job.id)
     return job
 
 

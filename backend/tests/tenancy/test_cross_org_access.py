@@ -11,9 +11,15 @@ from typing import Any
 import pytest
 from httpx import AsyncClient
 
-from app.workers import runner
 from tests.conftest import ApiUser, add_member, new_user
-from tests.factories import create_application, create_candidate, create_job, make_pdf, upload
+from tests.factories import (
+    create_application,
+    create_candidate,
+    create_job,
+    drain,
+    make_pdf,
+    upload,
+)
 
 
 @dataclass
@@ -41,7 +47,7 @@ async def world(
     candidate = await create_candidate(client, user_b, org_b, "Org B Candidate")
     application = await create_application(client, user_b, org_b, job["id"], candidate["id"])
     document = (await upload(client, user_b, org_b, make_pdf("Org B private resume text"))).json()
-    await runner.run_once()
+    await drain()
     note = await client.post(
         f"/api/v1/applications/{application['id']}/notes", json={"content": "private"}, headers=hb
     )
@@ -52,6 +58,12 @@ async def world(
         headers=b_member.headers(org_b),
     )
     notification = (await client.get("/api/v1/notifications", headers=hb)).json()["items"][0]
+    question = await client.post(
+        f"/api/v1/applications/{application['id']}/interview-questions/custom",
+        json={"competency": "API design", "question": "How do you version a public API?"},
+        headers=hb,
+    )
+    assert question.status_code == 201, question.text
     ids = {
         "b_member": str(b_member.id),
         "b_invitation": invitation.json()["id"],
@@ -61,6 +73,7 @@ async def world(
         "b_document": document["document_id"],
         "b_note": note.json()["id"],
         "b_notification": notification["id"],
+        "b_question": question.json()["id"],
     }
     return World(user_a, user_b, org_a, org_b, ids)
 
@@ -106,6 +119,26 @@ ENDPOINTS: list[tuple[str, str, dict[str, Any] | None]] = [
     ("POST", "/api/v1/applications/{b_application}/notes", {"content": "injected"}),
     ("PATCH", "/api/v1/notes/{b_note}", {"content": "hacked"}),
     ("DELETE", "/api/v1/notes/{b_note}", None),
+    # AI: job criteria, matching, interview kit, analytics
+    (
+        "POST",
+        "/api/v1/jobs/criteria/extract",
+        {"title": "Backend Engineer", "description": "Python and PostgreSQL required. " * 3},
+    ),
+    ("POST", "/api/v1/jobs/{b_job}/criteria/extract", None),
+    ("GET", "/api/v1/applications/{b_application}/match", None),
+    ("POST", "/api/v1/applications/{b_application}/match", None),
+    ("GET", "/api/v1/applications/{b_application}/interview-questions", None),
+    ("POST", "/api/v1/applications/{b_application}/interview-questions", None),
+    (
+        "POST",
+        "/api/v1/applications/{b_application}/interview-questions/custom",
+        {"competency": "Injected", "question": "Injected question?"},
+    ),
+    ("PATCH", "/api/v1/interview-questions/{b_question}", {"question": "Hacked question?"}),
+    ("POST", "/api/v1/interview-questions/{b_question}/approve", {"approved": False}),
+    ("DELETE", "/api/v1/interview-questions/{b_question}", None),
+    ("GET", "/api/v1/analytics/overview", None),
     # notifications
     ("GET", "/api/v1/notifications", None),
     ("POST", "/api/v1/notifications/{b_notification}/read", None),
@@ -193,6 +226,14 @@ async def test_org_b_is_unchanged_after_attacks(client: AsyncClient, world: Worl
         await client.get(f"/api/v1/applications/{world.ids['b_application']}/notes", headers=hb)
     ).json()
     assert [n["content"] for n in notes] == ["private"]
+    kit = (
+        await client.get(
+            f"/api/v1/applications/{world.ids['b_application']}/interview-questions", headers=hb
+        )
+    ).json()
+    assert [(q["question"], q["approved"]) for g in kit["groups"] for q in g["questions"]] == [
+        ("How do you version a public API?", True)
+    ]
     unread_after = (await client.get("/api/v1/notifications", headers=hb)).json()["unread_count"]
     assert unread_after == unread_before > 0
 
