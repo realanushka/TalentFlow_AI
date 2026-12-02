@@ -1,5 +1,8 @@
 """FastAPI entry point."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 import sentry_sdk
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +12,19 @@ from app.core.config import settings
 from app.core.errors import register_error_handlers
 from app.core.logging import RequestContextMiddleware, setup_logging
 from app.schemas.common import Problem
+from app.workers.runner import Worker
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Start the background worker with the API, and stop it cleanly on shutdown."""
+    worker = Worker()
+    if settings.WORKER_ENABLED:
+        worker.start()
+    try:
+        yield
+    finally:
+        await worker.stop()
 
 
 def create_app() -> FastAPI:
@@ -31,6 +47,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="TalentFlow AI API",
         version="0.1.0",
+        lifespan=lifespan,
         responses={
             400: {"model": Problem},
             401: {"model": Problem},

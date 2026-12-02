@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 
 import { Sidebar } from "@/components/layout/sidebar";
 import { ErrorState, FullPageMessage } from "@/components/layout/states";
@@ -12,6 +12,15 @@ import { OrgProvider, useOrg } from "@/lib/org-context";
 
 /** Guards every page in the (app) group: requires a session, then loads /me. */
 export default function AppLayout({ children }: { children: ReactNode }) {
+  // usePathname() reads the URL at runtime, so it must sit inside a Suspense boundary.
+  return (
+    <Suspense fallback={<FullPageMessage>Loading…</FullPageMessage>}>
+      <SessionGuard>{children}</SessionGuard>
+    </Suspense>
+  );
+}
+
+function SessionGuard({ children }: { children: ReactNode }) {
   const { session, loading } = useSession();
   const router = useRouter();
   const pathname = usePathname();

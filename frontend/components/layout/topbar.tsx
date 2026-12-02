@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { OrgSwitcher } from "@/components/layout/org-switcher";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/lib/org-context";
@@ -24,6 +25,7 @@ export function Topbar() {
     <header className="flex h-14 items-center justify-between gap-4 border-b px-4 md:px-6">
       <OrgSwitcher />
       <div className="flex items-center gap-3">
+        <NotificationBell />
         <span className="hidden text-sm text-muted-foreground sm:inline">{me?.email}</span>
         <Button variant="outline" size="sm" onClick={signOut}>
           Sign out

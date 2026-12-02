@@ -2,6 +2,8 @@
 
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
+>
+> **Last updated:** 2026-12-02 (Week 2 status check).
 
 ## Progress at a glance
 
@@ -9,8 +11,8 @@
 |---|---|---|---|
 | Phase 0: Project setup | Steps 1–10 | ✅ Done | 2026-11-29 |
 | Week 1: Foundation (login, organizations, isolation) | Steps 11–19 | ✅ Done (browser sign-up test pending, see below) | 2026-11-29 |
-| Week 2: Recruitment workflow | Steps 20–30 | ⏳ Next | — |
-| Week 3: AI features | Steps 31–42 | ⬜ Not started | — |
+| Week 2: Recruitment workflow | Steps 20–30 | ✅ Built and tested. Not committed yet; live upload waits for the service key | 2026-11-29 |
+| Week 3: AI features | Steps 31–42 | ⏳ Next | — |
 | Week 4: Quality & deployment | Steps 43–52 | ⬜ Not started | — |
 | Week 5: Beta launch | Steps 53–57 | ⬜ Not started | — |
 
@@ -55,14 +57,22 @@ Then open **http://localhost:3000**.
 
 **Stop everything:** press `Ctrl+C` in terminals 2 and 3, then `docker compose stop` (your data is kept).
 
-### Try the app (what works as of Week 1)
+### Try the app (what works as of Week 2)
 
+**Accounts and team (Week 1)**
 1. Go to http://localhost:3000/signup, create an account, and click the link in the verification email.
 2. Create your organization. You land on the dashboard as **owner**.
 3. Open **Team**, enter a second email address and click **Create invite link**. Copy the link.
 4. Open the link in a private/incognito window, sign up with **that same email**, verify it, and click **Accept invitation**.
 5. Back in your first window, refresh **Team**: both people are listed. Try changing the role or removing them.
-6. Try **Forgot password** on the sign-in page.
+
+**Recruiting (Week 2)**
+6. **Jobs → New job**: fill in the title, skills (press Enter after each one) and description. It's saved as **Draft**. On the job page, click **Open**.
+7. **Upload resumes** on the job page: drag in one or more text-based PDFs. Each shows *Queued → Processing → Ready* within a few seconds. *(Needs `SUPABASE_SERVICE_ROLE_KEY` in `backend\.env`.)*
+8. Click **View candidate**: you'll see the extracted resume text, a **View PDF** button (a private link that expires in 5 minutes), and the job they applied to.
+9. Change the candidate's stage from the dropdown, open **History and notes**, and add a note. Rejecting or withdrawing asks for a reason.
+10. **Pipeline**: drag cards between columns. Filter by job.
+11. If a teammate moves a candidate, you get a notification (🔔 top right).
 
 ### Run the checks
 
@@ -120,6 +130,10 @@ npm install
 | A page returns **500** in dev after running `npm run build` | Stop the dev server (`Ctrl+C`) and start it again |
 | Verification email link says "invalid or expired" | Make sure Supabase → Authentication → URL Configuration has Site URL `http://localhost:3000` and redirect `http://localhost:3000/auth/callback` |
 | "Continue with Google" shows "provider is not enabled" | Expected until Google is enabled in Supabase → Authentication → Providers |
+| Upload says **"File storage is not configured"** | Put the service_role key in `backend\.env` as `SUPABASE_SERVICE_ROLE_KEY=...` and restart the backend |
+| Upload says **"File storage is unavailable"** | Check that the `resumes` bucket exists in Supabase Storage and the key is the **service_role/secret** key (not the anon key) |
+| Resume stuck on **Queued** | The background worker runs inside the backend. Make sure the backend terminal is running and shows no errors |
+| Resume **Failed: scanned PDF** | Expected. That PDF has no text layer (it's an image). OCR is on the roadmap |
 
 ---
 
@@ -435,4 +449,249 @@ Browser ──Bearer JWT + X-Org-Id──► FastAPI
 - [ ] **Manual browser test (your turn):** sign up → verify email → log in → create an org → Team → create an invite link → open it in a private window → sign up as the invited email → accept → both members appear. Also try "Forgot password".
 - [ ] **Restart your frontend dev server.** The one running since before this week (PID 13384) has a crashed internal worker, which made `/invite/...` return 500 in dev. The production build serves it fine.
 - [ ] Optional: enable Google sign-in in Supabase (Authentication → Providers → Google) if you want that button to work. Otherwise it shows "provider is not enabled".
-- [ ] Commit and push, then confirm GitHub Actions is green.
+- [x] Commit and push (commit `a3e47dd`). Still to confirm: GitHub Actions is green.
+
+---
+
+## Week 2: Recruitment workflow ✅
+
+**Goal:** Recruiters create jobs, upload resumes, see the extracted text, and move candidates through a pipeline.
+
+### Summary
+
+| Item | Count |
+|---|---|
+| New files | 86 (61 backend, 25 frontend) |
+| Modified files | 24 (some only reformatted by `ruff format`) |
+| Database tables added | 10: `jobs`, `job_skills`, `candidates`, `candidate_skills`, `documents`, `applications`, `stage_history`, `notes`, `processing_jobs`, `notifications` |
+| Migrations added | 1 (`0004_recruitment_tables`, with RLS on all 10 tables and the worker's claim function) |
+| API endpoints added | 27 (39 in total) |
+| Backend tests | **166 passing** (was 57) |
+| Frontend tests | **20 passing** (was 13) |
+| New web pages | 8 |
+
+### What you can do now
+
+- **Jobs:** create, edit, open / pause / close / re-open, archive and restore, with required and preferred skills. Search by title, department or location, and filter by status.
+- **Resume upload:** drag-and-drop PDFs onto a job, or upload to the talent pool without one. Each file is checked (real PDF, ≤ 10 MB, ≤ 20 pages, not password-protected), stored **privately** under your organization's folder, and the same file uploaded twice is **reused, not re-processed**.
+- **Background text extraction:** a worker inside the backend turns each PDF into clean text within seconds. Status updates live: *Queued → Processing → Ready* (or a clear failure, e.g. "scanned PDF").
+- **Candidates:** a searchable list (name, email, skill or file name), a profile with the extracted text, a **View PDF** button (a private link that expires in 5 minutes, logged in the audit trail), contact editing, and "Add to job".
+- **Pipeline:** Applied → Screening → Shortlisted → Interview → Offer → Hired, plus Rejected / Withdrawn (a reason is required). A kanban board with drag-and-drop, a full **history** (who, when, why), and **notes** per application.
+- **Safe concurrent edits:** if two recruiters move the same candidate at once, the second gets "moved by someone else, refresh" instead of silently overwriting.
+- **Notifications** (🔔): teammates are told about new applications, stage changes and new members joining.
+
+### How a resume flows through the system
+
+```text
+Browser ── drag PDF ──► POST /documents/upload
+  1. validation.py   extension .pdf, starts with %PDF-, ≤ 10 MB, ≤ 20 pages, not encrypted → else 413/422
+  2. sha256 dedupe   same file already in THIS org? reuse it (no new storage, no new processing)
+  3. DB rows         candidate + document (status "uploaded") [+ application if a job was chosen]
+  4. storage         org/{org}/candidates/{candidate}/{document}.pdf in the private bucket
+  5. queue           processing_jobs row "parse_document"  ──►  202 Accepted
+                                    │
+worker loop (inside the API process, every 2 s):
+  claim_processing_job()  ← the only cross-org step; a narrow SECURITY DEFINER function
+  set RLS org = the job's org  → status "processing" (committed, so the UI sees it)
+  download PDF → PyMuPDF (fallback pdfplumber) → normalize → status "parsed"
+  ├─ scanned PDF → "failed: no_text_layer" (no retries: they wouldn't help)
+  └─ other error → retry after 10 s, 20 s… then "failed" (only the error *type* is stored, never its message)
+Browser polls GET /documents/{id}/status every 2 s until Ready/Failed
+```
+
+### API endpoints added (all under `/api/v1`)
+
+| Method | Path | Who | What |
+|---|---|---|---|
+| GET / POST | `/jobs` | viewer / recruiter | List (search, status, archived) / create (draft) |
+| GET / PATCH | `/jobs/{id}` | viewer / recruiter | Detail / update (only the fields you send) |
+| PATCH | `/jobs/{id}/status` | recruiter | draft → open → paused ⇄ open → closed (re-openable) |
+| POST | `/jobs/{id}/archive`, `/jobs/{id}/restore` | recruiter | Hide / un-hide a job |
+| GET / POST | `/candidates` | viewer / recruiter | Search (name, email, skill, file name; job; stage) / create manually |
+| GET / PATCH | `/candidates/{id}` | viewer / recruiter | Profile (documents, applications, extracted text) / edit contact |
+| POST | `/documents/upload` | recruiter | Multipart upload (+ optional `job_id`). Returns **202** |
+| GET | `/documents/{id}/status` | viewer | Processing status (polled by the UI) |
+| GET | `/documents/{id}/url` | viewer | Private PDF link, valid ≤ 5 minutes (audited) |
+| GET / POST | `/applications` | viewer / recruiter | List (by job, candidate, stage) / link candidate ↔ job |
+| GET | `/applications/{id}` | viewer | One application |
+| PATCH | `/applications/{id}/stage` | recruiter | Move stage. Needs `expected_stage` (409 if it changed), and a reason for reject/withdraw |
+| GET | `/applications/{id}/history` | viewer | Stage timeline (who, when, why) |
+| GET | `/pipeline/board` | viewer | Kanban columns (optional `job_id`) |
+| GET / POST | `/applications/{id}/notes` | viewer / recruiter | Notes |
+| PATCH / DELETE | `/notes/{id}` | author (delete: author or admin) | Edit / delete a note |
+| GET | `/notifications` | any member | Your notifications + unread count |
+| POST | `/notifications/{id}/read`, `/notifications/read-all` | any member | Mark read |
+
+### Files created and changed
+
+#### Backend: database (Step 20)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `app/models/enums.py` | 55 | *(modified)* Added `JobStatus`, `EmploymentType`, `PipelineStage` (8 stages), `DocumentStatus`, `ProcessingStatus`, `SkillSource`. |
+| `app/models/types.py` | 17 | `str_enum()`: stores an enum as VARCHAR + CHECK constraint (easy to extend later). |
+| `app/models/job.py` | 55 | `Job` (title, department, location, type, experience min/max, description, status, archived_at, created_by) and `JobSkill` (display name, normalized name, required or preferred, unique per job). |
+| `app/models/candidate.py` | 60 | `Candidate` (name, email, phone, plus `profile_json` / `profile_verified_json` / `extraction_meta` for Week 3 AI). Unique **case-insensitive email per organization**. `CandidateSkill` (with source and evidence) for Week 3. |
+| `app/models/document.py` | 41 | `Document`: storage path, original file name, size, page count, **sha256 (unique per org)**, status, error code, extracted text, parser version. |
+| `app/models/application.py` | 77 | `Application` (job ↔ candidate, unique pair, current stage, when it changed), `StageHistory` (from, to, who, reason, when) and `Note`. |
+| `app/models/processing_job.py` | 35 | The background queue: type, payload, status, attempts / max attempts, run-after time, lock time, last error (short code only). |
+| `app/models/notification.py` | 32 | Per-user notification: type, message, ids-only payload, read time. |
+| `app/models/base.py` | 51 | *(modified)* `eager_defaults`: server-set timestamps come back immediately (fixes an async lazy-load crash). |
+| `migrations/versions/0004_recruitment_tables.py` | 300 | Creates the 10 tables with keys, indexes and constraints. **RLS enabled + forced + `tenant_isolation` policy on every one.** Adds `claim_processing_job()`: a `SECURITY DEFINER` function that atomically claims the next due job from any organization (`FOR UPDATE SKIP LOCKED`, and it also recovers jobs whose worker died more than 15 minutes ago). Only `talentflow_app` may run it. |
+
+#### Backend: storage, upload and text extraction (Steps 23, 24, 26)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `app/storage/base.py` | 23 | `StorageClient` protocol (upload, download, delete, signed_url) and `StorageError` / `StorageNotConfigured`. |
+| `app/storage/supabase_storage.py` | 72 | Supabase Storage over its REST API with the server-only key (supports both legacy JWT keys and new `sb_secret_` keys). Errors report the HTTP status only. |
+| `app/storage/memory.py` | 28 | In-memory storage used by tests. |
+| `app/storage/factory.py` | 25 | `get_storage()`: builds the Supabase client from settings (clear 503 if the key is missing). Tests swap it with `set_storage()`. |
+| `app/storage/paths.py` | 7 | `org/{org_id}/candidates/{candidate_id}/{document_id}.pdf`. |
+| `app/services/documents/validation.py` | 77 | `validate_pdf()`: `.pdf` only, `%PDF-` magic bytes (a renamed `.exe` is caught), empty, size ≤ `MAX_UPLOAD_MB` (413), opens with PyMuPDF (damaged → `invalid_pdf`), password-protected → rejected, page cap, sha256. `clean_filename()` strips folders and control characters. |
+| `app/services/documents/service.py` | 117 | Upload flow: validate → check the job → **dedupe by sha256** → create candidate + document → store the file → queue `parse_document` → audit → create the application if a job was chosen. Also the signed-URL lookup (tenant-scoped first, then audited). |
+| `app/ai/extraction/pdf_text.py` | 61 | `extract_text()`: PyMuPDF first, pdfplumber as fallback. Fewer than 30 characters → `NoTextLayer` (scan); both libraries crash → `UnreadablePdf`. |
+| `app/ai/extraction/normalize.py` | 23 | Cleans text: unicode (ligatures), control characters, mid-word hyphen breaks, all bullet styles → "- ", spaces and blank lines. |
+| `app/api/v1/documents.py` | 68 | Upload (reads at most limit+1 bytes into memory), status, signed URL. |
+
+#### Backend: background worker (Step 25)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `app/repositories/processing_jobs.py` | 55 | `enqueue()`, `mark_done()`, `mark_retry_or_failed()` (backoff or final failure) and `claim_next()` (calls the database function). |
+| `app/workers/runner.py` | 119 | `run_once()`: claim → switch to that job's organization → `on_start` (committed) → `run` → done / retry / fail, each outcome in a fresh transaction. `retry_delay()`: 10 s, 20 s, 40 s. `Worker` class: the loop that never dies on errors, with a clean stop. |
+| `app/workers/tasks/base.py` | 29 | `TaskSpec` (run, on_start, on_failure) and `PermanentTaskError` (fail now, no retries). |
+| `app/workers/tasks/parse_document.py` | 65 | Week 2 stage of the resume pipeline: status "processing" → download → extract (in a thread, so the API stays responsive) → normalize → save text, page count and parser version → "parsed". On failure: document "failed" with the code. |
+| `app/workers/tasks/__init__.py` | 8 | *(modified)* Task registry: `parse_document`. |
+| `app/core/tenancy.py` | 19 | *(modified)* `user_id` can be `None`, plus `system_context(org_id)` for the worker. |
+| `app/main.py` | 79 | *(modified)* Starts the worker when the API starts and stops it cleanly on shutdown. |
+| `app/core/config.py` | 77 | *(modified)* `MAX_PDF_PAGES`, `SIGNED_URL_TTL_SECONDS`, `WORKER_ENABLED`, `WORKER_POLL_SECONDS`, `WORKER_RETRY_BASE_SECONDS`. |
+
+#### Backend: jobs, candidates, pipeline, notes, notifications (Steps 21, 27, 28)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `app/repositories/jobs.py` | 59 | Job search with applicant counts (one query). `like_pattern()` escapes `%` and `_` so user input is searched literally. |
+| `app/repositories/candidates.py` | 110 | Candidate search (name, email, **skill**, **file name**; job; stage), find by email, skills, and batch-loaded "latest document" and application counts (no N+1 queries). |
+| `app/repositories/documents.py` | 33 | Find by sha256, documents for a candidate, latest document for many candidates in one query. |
+| `app/repositories/applications.py` | 96 | Applications joined with candidate + job (each filtered by org), search, history with actor, notes with author. |
+| `app/repositories/notifications.py` | 45 | Your notifications, unread count, mark read. |
+| `app/services/jobs/service.py` | 170 | Create/update (only sent fields), **skill sync** (first spelling wins, required beats preferred, rows updated in place), experience-range check, **status lifecycle** rules, archive/restore. All audited. |
+| `app/services/matching/skills.py` | 15 | `clean_skill()` / `normalize_skill()`. Week 3 adds the synonym map. |
+| `app/services/candidates/service.py` | 113 | `display_name()` (name → file name → "Unnamed"), profile detail, create/update with **email dedupe**. The audit records *which fields* changed, never the values. |
+| `app/services/pipeline/transitions.py` | 42 | The stage rules: active stages move freely, any active → rejected/withdrawn (reason required), closed → re-open, **hired is final**. |
+| `app/services/pipeline/service.py` | 176 | Create an application (+ history + audit + notification), **move stage with the `expected_stage` lock**, history, board. The free-text reason is kept out of the audit log. |
+| `app/services/pipeline/notes.py` | 60 | Notes: authors edit their own; delete = author or admin/owner. |
+| `app/services/notifications/service.py` | 33 | `notify_members()`: everyone in the org except the person who acted. |
+| `app/services/organizations/invitations.py` | 126 | *(modified)* "X joined as recruiter" notification when an invite is accepted. |
+| `app/schemas/job.py`, `candidate.py`, `application.py` | 92 / 99 / 94 | Request/response shapes, with validation (lengths, experience 0–60, min ≤ max, up to 50 skills, emails lowercased). |
+| `app/api/v1/jobs.py`, `candidates.py`, `applications.py`, `notifications.py` | 104 / 117 / 199 / 58 | The routes in the table above. Skills are returned alphabetically. |
+| `app/api/v1/router.py` | 24 | *(modified)* Registers the new route modules. |
+
+#### Backend: tests (Step 30)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `tests/factories.py` | 95 | `make_pdf()` (a real text PDF generated in memory), `make_scanned_pdf()`, and helpers for jobs, uploads, candidates and applications. All synthetic. |
+| `tests/conftest.py` | 221 | *(modified)* In-memory storage per test, worker loop off (tests call `run_once()`), zero retry delay. |
+| `tests/unit/test_upload_validation.py` | 66 | Valid PDF; wrong extension, renamed `.exe`, empty, damaged; too large; too many pages; same file = same hash; filename cleaning. |
+| `tests/unit/test_pdf_text.py` | 44 | Extraction, scanned → `NoTextLayer`, garbage → `UnreadablePdf`, normalization. |
+| `tests/unit/test_transitions.py` | 52 | 7 allowed and 5 forbidden stage moves, the reason rule, the job status lifecycle. |
+| `tests/integration/test_jobs_api.py` | 114 | Create (skill dedupe), partial update, invalid range, status lifecycle, archive/restore, search (`%` treated literally), viewer read-only. |
+| `tests/integration/test_documents_flow.py` | 181 | **Upload → org-prefixed storage → worker → parsed**; duplicates reused; duplicate to a second job adds an application; rejections store nothing; 413; scanned → failed with no retries; **retry ×3 then failed, with the PII message not stored**; backoff 10/20/40; signed URL ≤ 300 s and audited; one worker, two orgs. |
+| `tests/integration/test_candidates_api.py` | 82 | Email dedupe (allowed across orgs), search by name/email/file/job/stage, update + audit without values, 404. |
+| `tests/integration/test_pipeline_api.py` | 206 | Every stage in order + history who/when + hired is final + audit count; `expected_stage` → 409; reason required, re-open, reason kept out of audit; duplicate application; board; notifications (others only, mark read, can't mark someone else's); note author rules; viewer can't move. |
+| `tests/tenancy/test_cross_org_access.py` | 202 | *(extended)* Now **34 endpoints**, including bodies carrying Org B ids, upload into Org B / to Org B's job, the same file in two orgs not shared, and Org B unchanged after all attacks. |
+| `tests/tenancy/test_rls.py` | 126 | *(extended)* **Guard rail: any table with `organization_id` but without RLS fails the test**, and the queue stays hidden without an org. |
+
+#### Frontend (Steps 22 and 29)
+
+| File | Lines | What's inside |
+|---|---|---|
+| `app/(app)/jobs/page.tsx` | 97 | Jobs table: search, status filter, show archived, applicant counts, empty states. |
+| `app/(app)/jobs/new/page.tsx` | 33 | Create job. |
+| `app/(app)/jobs/[jobId]/page.tsx` | 172 | Job detail: status buttons (only allowed moves), archive/restore, description, requirements, applicants with stage. |
+| `app/(app)/jobs/[jobId]/edit/page.tsx` | 52 | Edit job (pre-filled form). |
+| `app/(app)/jobs/[jobId]/upload/page.tsx` | 51 | Upload resumes to this job. |
+| `app/(app)/candidates/page.tsx` | 104 | Candidate table (search, stage filter, resume status) + upload dialog without a job. |
+| `app/(app)/candidates/[candidateId]/page.tsx` | 247 | Profile: applications with the stage dropdown, history and notes; extracted text (auto-refreshes while processing); resume files with **View PDF**; contact edit; add to an open job. |
+| `app/(app)/pipeline/page.tsx` | 129 | Kanban: 8 columns with counts, drag-and-drop (only allowed targets light up), job filter, days in stage. |
+| `components/jobs/job-form.tsx` | 122 | Shared create/edit form with validation. |
+| `components/jobs/skill-input.tsx` | 66 | Tag input: Enter or comma adds, × or Backspace removes, ignores duplicates. |
+| `components/jobs/job-status-badge.tsx` | 21 | Coloured status pill (or "Archived"). |
+| `components/candidates/upload-dropzone.tsx` | 132 | Drag-and-drop + file picker, quick browser checks, uploads one by one, a live status row per file, duplicate notice. |
+| `components/candidates/processing-status.tsx` | 27 | Queued / Processing / Ready / Failed pill with a plain-language failure reason. |
+| `components/pipeline/stage-mover.tsx` | 107 | `useStageMove()` (asks for a reason when rejecting/withdrawing, sends `expected_stage`, refreshes on a 409) and the `StageSelect` dropdown. |
+| `components/pipeline/stage-history.tsx` | 31 | Timeline: from → to, by whom, when, why. |
+| `components/notes/note-list.tsx` | 77 | Notes with author/time, add, delete (author or admin). |
+| `components/layout/notification-bell.tsx` | 107 | 🔔 with unread badge, dropdown, mark one/all read, links to the candidate, refreshes every 30 s. |
+| `components/common/modal.tsx`, `empty-state.tsx`, `page-header.tsx` | 43 / 19 / 21 | Accessible dialog (native `<dialog>`), "nothing here yet" box, page title row. |
+| `components/ui/badge.tsx`, `textarea.tsx` | 51 / 17 | *(generated by shadcn)* |
+| `services/jobs.ts`, `candidates.ts`, `applications.ts` | 22 / 37 / 42 | One typed function per endpoint. |
+| `services/types.ts` | 37 | *(modified)* Friendly names for the new generated types. |
+| `hooks/use-document-status.ts` | 18 | Polls status every 2 s and stops at Ready/Failed. |
+| `hooks/use-permissions.ts` | 21 | `can("jobs:write")`: mirrors the backend roles to hide buttons (the backend still enforces them). |
+| `lib/constants.ts` | 60 | Stage/status labels and order, allowed moves (mirroring the backend), upload limit, friendly error messages. |
+| `lib/api-client.ts` | 92 | *(modified)* Shared `send()` plus `api()` (JSON) and `apiUpload()` (files). |
+| `lib/api-types.ts` | 4054 | *(regenerated)* Types for all 39 endpoints. |
+| `app/(app)/layout.tsx` | 71 | *(modified)* Wrapped in `<Suspense>` (needed for the new dynamic pages). |
+| `components/layout/nav.ts`, `topbar.tsx` | 10 / 36 | *(modified)* Jobs/Candidates/Pipeline enabled, bell added. |
+| `tests/setup.ts` | 7 | *(modified)* Cleans up rendered components between tests. |
+| `tests/unit/constants.test.ts`, `skill-input.test.tsx` | 27 / 44 | Stage/status rules match the backend; skill input add/dedupe/remove; scanned-PDF message. |
+
+#### Root
+
+| File | What changed |
+|---|---|
+| `.env.example`, `README.md` | Documented `MAX_PDF_PAGES`, `SIGNED_URL_TTL_SECONDS`, `WORKER_*`, and that `SUPABASE_SERVICE_ROLE_KEY` is required for uploads. |
+
+### How it was verified
+
+| Check | Result |
+|---|---|
+| Backend `pytest` | **166 passed** (unit 47, integration, tenancy 66) |
+| Backend `ruff` / `mypy --strict` | clean |
+| Migration `downgrade 0003` → `upgrade head`, then `alembic check` | clean round trip; models and database match |
+| All 13 organization-owned tables have RLS enabled + forced + policy | ✅ (and now a permanent test) |
+| **Mutation test:** membership check removed | **13 tenancy tests failed** (caught). The other 46 attacks were still blocked by RLS. Restored exactly. |
+| Live backend: worker starts with the API and polls the real database | ✅ `worker_started`, no loop errors |
+| Live backend: new endpoints without a login | 401 |
+| Frontend `lint` / `typecheck` / `test` / `build` | clean, **20 tests passed**, 21 routes built |
+| Week 2 exit: "upload → uploaded → processing → parsed → text visible" | ✅ automated (`test_upload_to_parsed`) |
+| Week 2 exit: "re-uploading the same PDF does not reprocess it" | ✅ automated |
+| Week 2 exit: "non-PDF / oversized / spoofed files rejected with a clear error" | ✅ automated |
+| Week 2 exit: "move through all stages; history shows who and when" | ✅ automated |
+| Week 2 exit: "tenancy suite green for all Week 2 endpoints" | ✅ 34 endpoints |
+| **Real** upload to your Supabase bucket | ⏳ **Waiting for `SUPABASE_SERVICE_ROLE_KEY`** (see below) |
+
+### Decisions and issues fixed
+
+- **Cross-organization queue, safely.** The worker must find work in every organization, but the app's database account only sees one at a time. Instead of giving it a bypass, a narrow `SECURITY DEFINER` database function can *only* claim the next job. Everything the task then reads or writes happens inside that job's organization under RLS.
+- **Candidates are created at upload** with no name yet (shown by file name). Week 3's AI parsing fills in the name and email and will merge duplicates by email.
+- **Same file, same org = reused** (sha256). **Same file, different org = separate copy**: deduplication never crosses organizations.
+- **Rows first, file second:** if storage fails, the whole upload rolls back and nothing is left behind.
+- **Permanent vs temporary failures:** scanned PDFs fail immediately (retrying can't help); network errors retry with backoff. Only the error *type* is stored, because messages can contain personal data (a test proves it).
+- **Free-text reasons and contact values never enter the audit log**, only stage names and *which fields* changed.
+- **Fixed during the week:**
+  - a duplicate CHECK-constraint name on `stage_history` (two stage columns). The migration rolled back cleanly and was fixed.
+  - async SQLAlchemy crashing when reading `updated_at` after an update → `eager_defaults`.
+  - skill de-duplication keeping the *last* spelling → now the first spelling wins, sorted alphabetically.
+  - the board would have run one query per card → batched into one.
+  - my own tenancy-test filter bug (it misclassified normal create requests as attacks). Not a security issue; the test was corrected.
+  - a stage dropdown inside `<summary>` toggled the panel; it was moved out.
+  - Next.js 16 needed `<Suspense>` around the app layout for the new dynamic pages.
+- **Not done this week (planned):** the per-org daily processing cap and rate limits (Week 4, Step 45), candidate deletion (Week 4, Step 44), cursor-based pagination (lists use `limit`/`offset` for now).
+
+### Open items
+
+Status on 2026-12-02: none of these are done yet.
+
+- [ ] **Add the storage key (your turn):** `SUPABASE_SERVICE_ROLE_KEY` in `backend\.env` is still **empty**, so real uploads return "File storage is not configured". Supabase → Project Settings → API Keys → copy the **service_role** (or **secret**, `sb_secret_...`) key → paste into `backend\.env` as `SUPABASE_SERVICE_ROLE_KEY=...` (no spaces) → restart the backend. Never put it in `frontend\.env.local`.
+- [ ] **Manual browser test:** create a job → open it → upload 2–3 text PDFs (and one scanned PDF to see the failure) → view a candidate → View PDF → move stages → add a note → drag on the Pipeline board.
+- [ ] **Commit and push Week 2** (91 changed files as of 2026-12-02; checked: no secrets included):
+  ```powershell
+  git add .
+  git commit -m "feat: week 2 - jobs, resume upload, text extraction worker, candidates, pipeline"
+  git push
+  ```
+  Then confirm GitHub Actions is green.

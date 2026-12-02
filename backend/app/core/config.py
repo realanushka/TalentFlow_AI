@@ -43,7 +43,14 @@ class Settings(BaseSettings):
 
     # Limits
     MAX_UPLOAD_MB: int = 10
+    MAX_PDF_PAGES: int = 20
     ORG_DAILY_PROCESSING_LIMIT: int = 100
+    SIGNED_URL_TTL_SECONDS: int = 300  # architecture: signed URLs live <= 5 minutes
+
+    # Background worker (in-process, Postgres-backed queue)
+    WORKER_ENABLED: bool = True
+    WORKER_POLL_SECONDS: float = 2.0
+    WORKER_RETRY_BASE_SECONDS: float = 10.0  # retry delays: 10s, 20s, 40s...
 
     # HTTP / monitoring
     CORS_ORIGINS: str = "http://localhost:3000"  # comma-separated

@@ -28,9 +28,19 @@ def _phone_sub(match: re.Match[str]) -> str:
     digits = sum(c.isdigit() for c in match.group())
     return "[PHONE]" if 10 <= digits <= 15 else match.group()
 
+
 # Never logged at all, whatever their value.
-_SENSITIVE_KEYS = {"email", "phone", "token", "password", "authorization", "resume_text",
-                   "extracted_text", "full_name", "name"}
+_SENSITIVE_KEYS = {
+    "email",
+    "phone",
+    "token",
+    "password",
+    "authorization",
+    "resume_text",
+    "extracted_text",
+    "full_name",
+    "name",
+}
 
 _STANDARD_ATTRS = set(vars(logging.makeLogRecord({}))) | {"message", "asctime"}
 

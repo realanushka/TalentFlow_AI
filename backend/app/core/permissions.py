@@ -6,15 +6,15 @@ from app.models.enums import Role
 
 
 class Permission(StrEnum):
-    ORG_MANAGE = "org:manage"              # rename org, billing, delete org
+    ORG_MANAGE = "org:manage"  # rename org, billing, delete org
     MEMBERS_READ = "members:read"
-    MEMBERS_MANAGE = "members:manage"      # invite / remove members, change roles
+    MEMBERS_MANAGE = "members:manage"  # invite / remove members, change roles
     JOBS_READ = "jobs:read"
     JOBS_WRITE = "jobs:write"
     CANDIDATES_READ = "candidates:read"
     CANDIDATES_WRITE = "candidates:write"  # upload resumes, edit profiles
     CANDIDATES_DELETE = "candidates:delete"
-    PIPELINE_WRITE = "pipeline:write"      # move stages, reject, withdraw
+    PIPELINE_WRITE = "pipeline:write"  # move stages, reject, withdraw
     ANALYTICS_READ = "analytics:read"
     AUDIT_READ = "audit:read"
 

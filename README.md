@@ -184,6 +184,9 @@ python scripts/seed_demo_data.py
 | `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | backend | LLM adapter configuration |
 | `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` / `EMBEDDING_API_KEY` | backend | Embedding adapter configuration |
 | `MAX_UPLOAD_MB` | backend | Upload size limit (default `10`) |
+| `MAX_PDF_PAGES` | backend | Page limit per resume (default `20`) |
+| `SIGNED_URL_TTL_SECONDS` | backend | Lifetime of resume view links (default `300`, i.e. 5 minutes) |
+| `WORKER_ENABLED` / `WORKER_POLL_SECONDS` / `WORKER_RETRY_BASE_SECONDS` | backend | In-process background worker (on by default; retries back off 10s, 20s, 40s) |
 | `ORG_DAILY_PROCESSING_LIMIT` | backend | Per-org resume processing cap |
 | `CORS_ORIGINS` | backend | Allowed frontend origins |
 | `SENTRY_DSN` | both | Error monitoring (optional) |

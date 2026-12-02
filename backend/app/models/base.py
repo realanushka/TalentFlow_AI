@@ -19,12 +19,14 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    # Fetch server-set values (created_at, updated_at) with RETURNING during flush.
+    # Without this, reading them after an UPDATE triggers a lazy load, which async
+    # SQLAlchemy forbids (MissingGreenlet).
+    __mapper_args__ = {"eager_defaults": True}
 
 
 class UUIDPrimaryKey:
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
 
 class Timestamps:

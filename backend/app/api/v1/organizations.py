@@ -23,9 +23,7 @@ router = APIRouter(prefix="/organizations", tags=["organizations"])
 
 CanManageOrg = Annotated[TenantContext, Depends(require_permission(Permission.ORG_MANAGE))]
 CanReadMembers = Annotated[TenantContext, Depends(require_permission(Permission.MEMBERS_READ))]
-CanManageMembers = Annotated[
-    TenantContext, Depends(require_permission(Permission.MEMBERS_MANAGE))
-]
+CanManageMembers = Annotated[TenantContext, Depends(require_permission(Permission.MEMBERS_MANAGE))]
 
 
 @router.post("", response_model=OrganizationRead, status_code=status.HTTP_201_CREATED)
@@ -67,9 +65,7 @@ async def remove_member(user_id: uuid.UUID, db: DbSession, ctx: CanManageMembers
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post(
-    "/invitations", response_model=InvitationCreated, status_code=status.HTTP_201_CREATED
-)
+@router.post("/invitations", response_model=InvitationCreated, status_code=status.HTTP_201_CREATED)
 async def create_invitation(
     body: InvitationCreate, db: DbSession, ctx: CanManageMembers
 ) -> InvitationCreated:

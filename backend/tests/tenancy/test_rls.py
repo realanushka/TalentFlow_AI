@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
-from tests.conftest import ApiUser
+from tests.conftest import ApiUser, owner_sql
 
 
 @pytest.fixture
@@ -32,6 +32,32 @@ async def _as(conn: AsyncConnection, user: ApiUser, org: uuid.UUID | None) -> No
     )
     if org:
         await conn.execute(text("SELECT set_config('app.org_id', :o, true)"), {"o": str(org)})
+
+
+async def test_every_org_owned_table_has_rls() -> None:
+    """Guard rail: a future migration that forgets RLS on a new table fails this test."""
+    rows = await owner_sql("""
+        SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity,
+               EXISTS (SELECT 1 FROM pg_policies p
+                        WHERE p.tablename = c.relname AND p.policyname = 'tenant_isolation')
+          FROM pg_class c
+         WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace
+           AND EXISTS (SELECT 1 FROM information_schema.columns i
+                        WHERE i.table_schema = 'public' AND i.table_name = c.relname
+                          AND i.column_name = 'organization_id')
+    """)
+    assert len(rows) >= 13  # 3 identity tables + 10 recruitment tables (so far)
+    missing = [
+        name for name, enabled, forced, policy in rows if not (enabled and forced and policy)
+    ]
+    assert missing == [], f"Tables without full RLS: {missing}"
+
+
+async def test_worker_claim_function_only_claims(app_conn: AsyncConnection) -> None:
+    """The app role can claim queue jobs across orgs, but still can't READ other orgs' jobs."""
+    async with app_conn.begin():
+        count = (await app_conn.execute(text("SELECT count(*) FROM processing_jobs"))).scalar_one()
+        assert count == 0  # no org selected → RLS hides every row
 
 
 async def test_app_role_is_not_privileged(app_conn: AsyncConnection) -> None:

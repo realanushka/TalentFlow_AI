@@ -30,23 +30,24 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, signal } = options;
-  const orgId = options.orgId === undefined ? activeOrgId : options.orgId;
-
+async function send<T>(
+  path: string,
+  init: { method: string; body?: BodyInit; contentType?: string; orgId?: string | null; signal?: AbortSignal },
+): Promise<T> {
+  const orgId = init.orgId === undefined ? activeOrgId : init.orgId;
   const { data } = await getSupabase().auth.getSession();
   const headers: Record<string, string> = { Accept: "application/json" };
   if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`;
   if (orgId) headers["X-Org-Id"] = orgId;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (init.contentType) headers["Content-Type"] = init.contentType;
 
   let response: Response;
   try {
     response = await fetch(`${env.apiUrl}/api/v1${path}`, {
-      method,
+      method: init.method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
+      body: init.body,
+      signal: init.signal,
     });
   } catch {
     throw new ApiError(0, "network_error", "Cannot reach the server", "Check your connection and try again.");
@@ -64,6 +65,23 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     );
   }
   return payload as T;
+}
+
+/** JSON request. */
+export function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", body, orgId, signal } = options;
+  return send<T>(path, {
+    method,
+    orgId,
+    signal,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    contentType: body === undefined ? undefined : "application/json",
+  });
+}
+
+/** Multipart upload. No Content-Type: the browser sets the multipart boundary itself. */
+export function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  return send<T>(path, { method: "POST", body: form });
 }
 
 /** A readable message for any error thrown by `api()` or Supabase. */

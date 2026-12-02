@@ -20,6 +20,7 @@ from app.repositories.organizations import (
     MembershipRepository,
 )
 from app.services.audit.service import record
+from app.services.notifications.service import notify_members
 
 
 def hash_token(token: str) -> str:
@@ -108,7 +109,18 @@ async def accept(session: AsyncSession, user: AuthUser, token: str) -> Organizat
     invitation.accepted_at = datetime.now(UTC)
     await session.flush()
     await record(
-        session, ctx, "invitation.accepted", "invitation", invitation.id,
+        session,
+        ctx,
+        "invitation.accepted",
+        "invitation",
+        invitation.id,
         {"role": invitation.role},
+    )
+    await notify_members(
+        session,
+        ctx,
+        "member.joined",
+        f"{user.email} joined as {invitation.role.value}",
+        {"user_id": user.id},
     )
     return org

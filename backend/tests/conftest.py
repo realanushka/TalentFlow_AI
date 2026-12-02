@@ -8,7 +8,7 @@
 import asyncio
 import os
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -28,6 +28,8 @@ os.environ["MIGRATIONS_DATABASE_URL"] = os.environ.get(
 os.environ["SUPABASE_URL"] = "https://test-project.supabase.co"
 os.environ["SUPABASE_JWKS_URL"] = "https://test-project.supabase.co/auth/v1/.well-known/jwks.json"
 os.environ["FRONTEND_URL"] = "http://frontend.test"
+os.environ["WORKER_ENABLED"] = "false"  # tests drive the worker with run_once()
+os.environ["WORKER_RETRY_BASE_SECONDS"] = "0"
 # -------------------------------------------------------------------------------------
 
 import asyncpg  # noqa: E402
@@ -45,6 +47,8 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 from app.core import security  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.main import app  # noqa: E402
+from app.storage.factory import set_storage  # noqa: E402
+from app.storage.memory import InMemoryStorage  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 APP_ROLE_PASSWORD = make_url(os.environ["DATABASE_URL"]).password or "talentflow_app"
@@ -105,7 +109,17 @@ async def owner_sql(sql: str, params: dict[str, Any] | None = None) -> list[Any]
 @pytest.fixture(autouse=True)
 async def clean_tables() -> AsyncIterator[None]:
     yield
+    # CASCADE empties every table that references these (all organization-owned tables).
     await owner_sql("TRUNCATE users, organizations RESTART IDENTITY CASCADE")
+
+
+@pytest.fixture(autouse=True)
+def storage() -> Iterator[InMemoryStorage]:
+    """Every test gets a fresh, empty in-memory file store instead of Supabase."""
+    fake = InMemoryStorage()
+    set_storage(fake)
+    yield fake
+    set_storage(None)
 
 
 # --- Auth (fake Supabase) ------------------------------------------------------------

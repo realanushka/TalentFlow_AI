@@ -28,8 +28,7 @@ async def set_rls_user(session: AsyncSession, user_id: uuid.UUID, email: str) ->
     """Tell PostgreSQL who is asking. Lasts until the end of the current transaction."""
     await session.execute(
         text(
-            "SELECT set_config('app.user_id', :uid, true), "
-            "set_config('app.user_email', :em, true)"
+            "SELECT set_config('app.user_id', :uid, true), set_config('app.user_email', :em, true)"
         ),
         {"uid": str(user_id), "em": email.lower()},
     )
@@ -38,6 +37,4 @@ async def set_rls_user(session: AsyncSession, user_id: uuid.UUID, email: str) ->
 async def set_rls_org(session: AsyncSession, org_id: uuid.UUID) -> None:
     """Select the active organization for RLS. Only call after the membership check
     (or when creating an organization / accepting a verified invitation)."""
-    await session.execute(
-        text("SELECT set_config('app.org_id', :oid, true)"), {"oid": str(org_id)}
-    )
+    await session.execute(text("SELECT set_config('app.org_id', :oid, true)"), {"oid": str(org_id)})

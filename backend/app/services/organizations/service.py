@@ -105,7 +105,11 @@ async def change_role(
         target.role = role
         await session.flush()
         await record(
-            session, ctx, "member.role_changed", "membership", target.id,
+            session,
+            ctx,
+            "member.role_changed",
+            "membership",
+            target.id,
             {"user_id": str(user_id), "from_role": previous.value, "to_role": role.value},
         )
     members = {m.user_id: m for m in await list_members(session, ctx)}
@@ -118,6 +122,10 @@ async def remove_member(session: AsyncSession, ctx: TenantContext, user_id: uuid
     await _guard_owner_rules(repo, ctx, target, None)
     await repo.delete(target)
     await record(
-        session, ctx, "member.removed", "membership", target.id,
+        session,
+        ctx,
+        "member.removed",
+        "membership",
+        target.id,
         {"user_id": str(user_id), "role": target.role.value},
     )
