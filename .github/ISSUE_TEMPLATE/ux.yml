@@ -1,0 +1,23 @@
+name: UX issue
+description: Confusing, hard to find or slow to use
+labels: ["ux", "beta"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What was confusing or hard?
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+  - type: input
+    id: count
+    attributes:
+      label: How many testers mentioned it?
+      placeholder: "2 of 6"
+  - type: textarea
+    id: idea
+    attributes:
+      label: Possible fix (optional)

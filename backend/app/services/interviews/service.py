@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.llm.factory import get_llm
 from app.ai.llm.structured import structured_call
+from app.ai.llm.usage import track_llm_usage
 from app.ai.prompts.loader import load_prompt
 from app.core.errors import NotFound
 from app.core.tenancy import TenantContext
@@ -26,6 +27,7 @@ from app.schemas.ai.interview_questions import InterviewQuestionSet
 from app.services.ai_errors import ai_request
 from app.services.audit.service import record
 from app.services.candidates.profile import EffectiveProfile, effective_profile
+from app.services.usage import record_ai_calls
 
 PROMPT_NAME, PROMPT_VERSION = "interview_questions", "v1"
 
@@ -91,7 +93,7 @@ async def generate(session: AsyncSession, ctx: TenantContext, application_id: uu
     match_summary: str = (match.explanation_json or {}).get("summary", "") if match else ""
 
     prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
-    with ai_request():
+    with ai_request(), track_llm_usage() as calls:
         llm = get_llm()
         result = await structured_call(
             llm,
@@ -110,6 +112,7 @@ async def generate(session: AsyncSession, ctx: TenantContext, application_id: uu
             schema=InterviewQuestionSet,
         )
 
+    await record_ai_calls(session, ctx, "interview_questions", calls, application_id)
     kits = InterviewKitRepository(session, ctx)
     kit = await kits.for_application(application_id)
     if kit is None:

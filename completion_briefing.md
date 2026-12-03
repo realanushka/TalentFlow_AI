@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-02 (Week 4 built; status rechecked: Week 4 not committed yet, not deployed yet).
+> **Last updated:** 2026-12-03 (Week 5 tooling built; the beta itself needs the live site and real testers).
 
 ## Progress at a glance
 
@@ -14,25 +14,28 @@
 | Week 2: Recruitment workflow | Steps 20–30 | ✅ Done and committed. Live upload waits for the `resumes` bucket (see Week 3 open items) | 2026-11-29 |
 | Week 3: AI features | Steps 31–42 | ✅ Done and committed (`2d4ac2f`); live Gemini + storage verified | 2026-12-02 |
 | Week 4: Quality & deployment | Steps 43–52 | 🟡 Everything buildable is built and tested. Going live on Render + recording the demo are your steps | 2026-12-02 |
-| Week 5: Beta launch | Steps 53–57 | ⬜ Not started | — |
+| Week 5: Beta launch | Steps 53–57 | 🟡 Claude's parts built and tested (feedback button, usage tracking, beta report, terms/privacy, playbook). Running the beta is yours: deploy, recruit testers, calls | 2026-12-03 |
 
 ---
 
 ## Your to-do list (manual steps), as of 2026-12-02 (end of Week 4)
 
-All the code for Weeks 1–4 is written and tested. **Rechecked 2026-12-02:** Week 4 is **not committed yet** (66 changed files), the app is **not deployed yet**, and there are no screenshots yet, so every step below is still open. What's left can only be done by you, because it happens in **your** accounts (GitHub, Render, Supabase, Google). Never paste keys or passwords into the chat.
+All the code for Weeks 1–4 is written and tested. **Rechecked 2026-12-02:** Week 4 is committed (`502b399`); the app is **not deployed yet** and there are no screenshots yet. What's left can only be done by you, because it happens in **your** accounts (GitHub, Render, Supabase, Google). Never paste keys or passwords into the chat.
 
 **Already done ✅:** Gemini key added and verified · private `resumes` bucket created and live-tested · Week 3 committed.
 
 | # | What to do | How | Time |
 |---|---|---|---|
-| 1 | **Save Week 4 to GitHub** | In PowerShell: `cd D:\TalentFlow_AI` → `git add .` → `git commit -m "feat: week 4 - audit log, deletion, retention, rate limits, privacy, landing page, deployment"` → `git push`. Then on github.com → **Actions** tab → wait for the green ✅. | 5 min |
+| 1 | **Save Week 4 to GitHub** | Committed as `502b399`. Check github.com → **Actions** shows a green ✅. | ✅ |
+| 1b | **Fix your login** (found 2026-12-03) | Everything was running correctly, but Supabase rejected the sign-in. Your project has **two accounts**: one confirmed (last successful login 29 Nov) and one **never confirmed**. If the page says *Invalid login credentials*: use the confirmed email, or click **Forgot password?** to set a new password. If it says *Email not confirmed*: use the other email, or click the link in Supabase's confirmation email (check Spam). | 5 min |
 | 2 | **Look at the demo data** | Start the app as usual, log in, and pick **"Northwind Talent (demo)"** in the organization switcher (top bar). I already created it for you: 3 jobs, 20 fictional candidates in every pipeline stage, match scores, an interview kit and 6 weeks of analytics. | 5 min |
 | 3 | **Click through the new Week 4 screens** | See "Try the app" steps 18–22 below (audit log, organization settings, deleting a candidate, the new landing page). | 10 min |
 | 4 | **Put the app online** | Follow **`docs\deployment.md`** step by step: (a) create a *second*, production Supabase project with a private `resumes` bucket, (b) run the migrations once and give the app's database role a password, (c) on render.com → New → **Blueprint** → choose your GitHub repo, (d) paste the secret values it asks for, (e) set Supabase's login URLs to your new web address. | ~1 hour |
 | 5 | **Run the automatic browser test** | Create a test account on the live site, then follow step 7.3 of `docs\deployment.md` (it signs in, creates a job, uploads a resume, checks the match and moves the stage). Tell me if anything fails. | 15 min |
 | 6 | **Screenshots + 2–3 minute demo video** | Record your screen walking through: create job → AI skill suggestions → upload → profile with evidence → match → interview kit → pipeline → analytics. Use the demo organization. Save screenshots into `docs\screenshots\` and tell me; I'll add them to the README. | 30 min |
 | — | *Optional:* Sentry error monitoring, Google sign-in | `docs\deployment.md` step 6, and Supabase → Authentication → Providers | — |
+
+**After deployment: run the beta (Week 5).** Everything you need is in **`docs\beta\README.md`**. See the Week 5 section at the bottom of this file for your step-by-step list.
 
 > ⚠️ **Before any real person's resume goes into the live site:** turn on billing for your Gemini key's Google Cloud project and add a budget alert (`docs\deployment.md` step 5). On the free tier, Google may use the text you send.
 
@@ -197,6 +200,8 @@ npm install
 | `Another next dev server is already running` | One is already open on port 3000. Use it, or close that terminal first |
 | A page returns **500** in dev after running `npm run build` | Stop the dev server (`Ctrl+C`) and start it again |
 | Verification email link says "invalid or expired" | Make sure Supabase → Authentication → URL Configuration has Site URL `http://localhost:3000` and redirect `http://localhost:3000/auth/callback` |
+| Login page says **"Invalid login credentials"** | Wrong email/password pair. Use **Forgot password?** on the login page to set a new one (the email link needs the URL Configuration above) |
+| Login page says **"Email not confirmed"** | That account never clicked its confirmation email. Click the link in it (check Spam), or sign in with an already-confirmed email |
 | "Continue with Google" shows "provider is not enabled" | Expected until Google is enabled in Supabase → Authentication → Providers |
 | Upload says **"File storage is not configured"** | Put the service_role key in `backend\.env` as `SUPABASE_SERVICE_ROLE_KEY=...` and restart the backend |
 | Upload says **"File storage is unavailable"** | Check that the `resumes` bucket exists in Supabase Storage and the key is the **service_role/secret** key (not the anon key) |
@@ -1075,4 +1080,96 @@ Modified: all rate-limited routes, `candidates`/`organizations` APIs (delete, re
 ### Open items
 
 See **"Your to-do list"** at the top: commit Week 4, look at the demo organization, deploy with `docs/deployment.md`, run the E2E test on the live site, and record screenshots + the demo video.
+
+---
+
+## Week 5: Beta launch 🟡
+
+> Steps 53–57 · tooling built 2026-12-03. Week 5 is mostly **people work** (finding testers, calls, deciding), which only you can do. Everything that can be built to support it is built and tested. It needs the **live site** first (Week 4 to-do step 4).
+
+### Summary
+
+| Item | Count |
+|---|---|
+| New files | 25 |
+| Modified files | 23 (incl. regenerated `api-types.ts` and reference docs) |
+| New API endpoint | 1 (`POST /feedback`) + `match.viewed` / `ai.call` events recorded automatically |
+| Migration | `0007_beta_feedback_usage`: `feedback` and `usage_events` tables, RLS forced, **append-only** for the app |
+| Backend tests | **296 passing** (was 287): 8 new beta tests + `POST /feedback` in the cross-org suite |
+| Frontend tests | **31 passing** (was 29) |
+| Frontend routes built | 28 (new: `/privacy`, `/terms`) |
+
+### What exists now
+
+| For step | What | Where |
+|---|---|---|
+| 53 Find testers | Who to contact, LinkedIn/email/follow-up/confirmation templates, tracking sheet | `docs/beta/outreach.md` |
+| 54 Onboard | Beta terms and privacy notice **in the app** (`/terms`, `/privacy`, linked from sign-up and the landing page); 15-minute walkthrough script; check-in questions; follow-up email | `docs/beta/onboarding.md`, `frontend/app/(marketing)/terms`, `privacy` |
+| 54/56 Feedback | **Feedback button** in the top bar on every page: broken / confusing / idea / other, message, optional 1–5 rating. Sends only the page's route with ids removed | `components/layout/feedback-button.tsx`, `POST /api/v1/feedback` |
+| 55 Observe | Usage events with **no personal data**: `match.viewed`, and `ai.call` (purpose, model, tokens, ms, success) for every Gemini request | `services/usage.py`, `ai/llm/usage.py` |
+| 55 Observe | **`scripts/beta_report.py`**: funnel per person, repeat use, organizations table, parse failure rate and reasons, upload→parsed p50/p95, AI tokens/cost/latency by purpose, feedback counts. `--save` writes an **anonymized** report ("Org 1…"); `--feedback` writes feedback text to the **git-ignored** `beta_private/` | `scripts/beta_report.py` |
+| 55 Observe | API latency per endpoint (p50/p95/5xx) from downloaded Render logs | `scripts/latency_from_logs.py` |
+| 56 Triage | GitHub issue forms (Bug / UX issue / Feature request, auto-labelled), priority scale P0–P3, weekly triage routine, anonymization rules | `.github/ISSUE_TEMPLATE/`, `docs/beta/feedback-triage.md` |
+| 57 Decide | Decision write-up template with target numbers and an options table | `docs/beta/decision-template.md` |
+| All | Playbook: order, two-week rhythm, what's measured and how | `docs/beta/README.md` |
+
+### Files created
+
+| File | Lines | What's inside |
+|---|---|---|
+| `backend/migrations/versions/0007_beta_feedback_usage.py` | 101 | Two org-owned tables with forced RLS; `REVOKE UPDATE, DELETE` for the app role, so feedback and events can't be altered. |
+| `backend/app/models/beta.py` | 53 | `Feedback` (category, message, page, rating) and `UsageEvent` (event, entity id, numeric/identifier props). |
+| `backend/app/ai/llm/usage.py` | 42 | `track_llm_usage()` collector (context variable, so concurrent requests never mix) and `report()` used by the adapters. |
+| `backend/app/services/usage.py` | 66 | `record_event()` (text props through the audit log's PII filter; `metrics` must be numbers) and `record_ai_calls()`. |
+| `backend/app/api/v1/feedback.py`, `schemas/feedback.py` | 34 / 22 | `POST /feedback` for any member (viewers too), 20 per hour per person, validated (3–2000 chars, rating 1–5). |
+| `backend/tests/integration/test_beta.py` | 140 | Viewer can send feedback; 4 invalid inputs rejected; **the app role can't edit or delete feedback**; AI calls and match views recorded with **no names, emails or resume text**; beta report funnel exact, anonymized when saved, feedback text only in the private export. |
+| `frontend/components/layout/feedback-button.tsx` | 101 | Accessible dialog (radio categories, message, 1–5 buttons, "don't include candidates' details" hint). |
+| `frontend/app/(marketing)/privacy/page.tsx`, `terms/page.tsx`, `components/common/legal-page.tsx`, `lib/legal.ts` | 88 / 61 / 39 / 14 | Privacy notice and beta terms written to match what the app really does (processors, AI free-tier caveat, retention, deletion, rights); operator name and contact come from `NEXT_PUBLIC_OPERATOR_NAME` / `NEXT_PUBLIC_CONTACT_EMAIL` (no invented details); `routeTemplate()` strips ids. |
+| `frontend/tests/unit/feedback.test.ts` | 14 | Ids are removed from the page sent with feedback. |
+| `scripts/beta_report.py`, `scripts/latency_from_logs.py` | 377 / 52 | See the table above. Run against your dev data: works (funnel, orgs, 0% failures, upload→parsed p50 62.6 s for the demo). |
+| `docs/beta/*.md` (5 files) | 261 | Playbook, outreach, onboarding, triage, decision template. |
+| `.github/ISSUE_TEMPLATE/*.yml` (4 files) | 83 | Issue forms with labels; blank issues off. |
+
+Modified: Gemini and fake adapters (report tokens/time, including thinking tokens), resume parsing / job criteria / interview generation (record AI calls), match view (records `match.viewed`), top bar (Feedback), sign-up (consent line), landing footer (terms/privacy links), `render.yaml` + `.env.example` (two new web settings), `.gitignore` (`beta_private/`), README (beta docs), cross-org suite (+ `POST /feedback`), RLS guard (now ≥ 20 tables).
+
+### How it was verified
+
+| Check | Result |
+|---|---|
+| Backend `pytest` / `ruff` / `mypy --strict app` | **296 passed** / clean / clean |
+| Migration `0007` applied, `alembic check` | no drift |
+| Cross-org suite incl. `POST /feedback` | ✅ 404 for another organization |
+| Frontend `typecheck` / `lint` / `test` / `build` | clean / clean / **31 passed** / 28 routes |
+| `beta_report.py` on your dev database | ✅ renders funnel, organizations, processing, AI and feedback sections |
+| Step 53 check: "5+ testers say yes" | ⏳ yours |
+| Step 54 check: "each tester creates an organization" | ⏳ yours (the report's Organizations table shows it) |
+| Step 55 check: "the dashboard or SQL query shows the funnel" | ✅ `beta_report.py` (automated test proves the funnel counts) |
+| Step 56 check: "the issue list is prioritized" | ⏳ yours, with the templates and P0–P3 scale ready |
+| Step 57 check: "a written decision is in `docs/`" | ⏳ after the beta, with `decision-template.md` |
+
+### Decisions and issues fixed
+
+- **No analytics tool or cookies.** Events live in our own database, contain only ids, counts and timings, and are append-only. That keeps the privacy notice short and true.
+- **Cross-organization reporting stays outside the app**: only someone with the database owner login (you) can run `beta_report.py`. No "super admin" screen exists that could leak data between organizations.
+- **Feedback text is treated as personal data**: anonymized saved reports never include it; the private export goes to a git-ignored folder.
+- **No invented legal details:** who runs the beta and the contact email are settings you fill in; until then the pages say "the TalentFlow AI team" and point to the invitation/Feedback button. The texts are a sensible starting point, **not legal advice**; have them checked if you'll process real candidate data.
+- **Fixed during the week:** the audit log's PII filter drops any key containing "token", which silently removed the AI **token counts** (caught by the new test). Numeric metrics now pass through a separate numbers-only path, while text still goes through the filter.
+
+### Your Week 5 steps (in order)
+
+1. **Finish Week 4 first:** deploy with `docs\deployment.md`, and run the E2E test on the live site.
+2. **Set two web settings** on Render (web service) and in `frontend\.env.local`: `NEXT_PUBLIC_OPERATOR_NAME` (your name or company) and `NEXT_PUBLIC_CONTACT_EMAIL`. Redeploy the web service. Check `/terms` and `/privacy`.
+3. **Decide the AI data question:** synthetic resumes only (free Gemini tier), **or** enable billing on the Gemini key and adjust the privacy notice wording. Testers must know which.
+4. **Create the GitHub labels** `P0`, `P1`, `P2`, `P3` (GitHub → your repo → Issues → Labels → New label). `bug`, `ux`, `feature`, `beta` are created automatically the first time a template is used.
+5. **Recruit testers** with `docs\beta\outreach.md` (15–20 contacts → 5–10 yeses).
+6. **Onboard** each one with the 15-minute call in `docs\beta\onboarding.md`.
+7. **Every week:** `python scripts\beta_report.py --days 7 --save --feedback` against production (see `docs\beta\README.md`), triage into GitHub Issues, fix P0s (tell me what's broken and I'll fix it).
+8. **End of beta:** copy `docs\beta\decision-template.md`, fill it in with the report's numbers, and decide what to build next. I can help write it up from the report.
+9. **Commit Week 5:**
+   ```powershell
+   cd D:\TalentFlow_AI
+   git add .
+   git commit -m "feat: week 5 - beta feedback, usage tracking, beta report, terms and privacy, playbook"
+   git push
+   ```
 

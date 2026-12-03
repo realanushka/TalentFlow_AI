@@ -143,6 +143,8 @@ ENDPOINTS: list[tuple[str, str, dict[str, Any] | None]] = [
     ("DELETE", "/api/v1/candidates/{b_candidate}", None),
     ("GET", "/api/v1/audit-logs", None),
     ("PATCH", "/api/v1/organizations/current", {"retention_days": 30}),
+    # Week 5: feedback
+    ("POST", "/api/v1/feedback", {"category": "bug", "message": "injected feedback"}),
     # notifications
     ("GET", "/api/v1/notifications", None),
     ("POST", "/api/v1/notifications/{b_notification}/read", None),

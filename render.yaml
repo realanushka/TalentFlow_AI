@@ -63,3 +63,7 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
         sync: false
+      - key: NEXT_PUBLIC_OPERATOR_NAME   # who runs the beta, shown on /terms and /privacy
+        sync: false
+      - key: NEXT_PUBLIC_CONTACT_EMAIL   # contact address shown on /terms and /privacy
+        sync: false

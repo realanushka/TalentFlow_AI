@@ -12,6 +12,7 @@ from app.core.tenancy import TenantContext
 from app.models.match_result import MatchResult
 from app.schemas.matching import MatchRead, MatchStatus
 from app.services.matching import service as matching_service
+from app.services.usage import record_event
 
 router = APIRouter(tags=["matching"])
 
@@ -45,6 +46,8 @@ def match_read(m: MatchResult) -> MatchRead:
 @router.get("/applications/{application_id}/match", response_model=MatchStatus)
 async def get_match(application_id: uuid.UUID, db: DbSession, ctx: CanRead) -> MatchStatus:
     match = await matching_service.current_match(db, ctx, application_id)
+    if match:  # beta funnel: someone looked at an explanation (no content recorded)
+        await record_event(db, ctx, "match.viewed", application_id, {"band": match.band})
     return MatchStatus(
         status="ready" if match else "pending", match=match_read(match) if match else None
     )

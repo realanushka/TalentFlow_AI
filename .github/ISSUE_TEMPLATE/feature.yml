@@ -1,0 +1,25 @@
+name: Feature request
+description: Something testers wish TalentFlow did
+labels: ["feature", "beta"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: The tester's problem in their words, not the solution they proposed.
+    validations:
+      required: true
+  - type: input
+    id: count
+    attributes:
+      label: How many testers asked?
+      placeholder: "3 of 6"
+  - type: dropdown
+    id: fit
+    attributes:
+      label: Fits the roadmap?
+      options:
+        - Already on the roadmap (DOCX, OCR, email, bulk upload, billing…)
+        - New idea
+    validations:
+      required: true

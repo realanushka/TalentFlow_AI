@@ -24,6 +24,7 @@ from app.ai.extraction.parse_resume import parse_resume, resume_prompt_id
 from app.ai.extraction.pdf_text import NoTextLayer, UnreadablePdf, extract_text
 from app.ai.llm.base import LLMError, LLMNotConfigured, LLMOutputInvalid
 from app.ai.llm.factory import get_llm, llm_configured
+from app.ai.llm.usage import track_llm_usage
 from app.core.tenancy import TenantContext
 from app.models.candidate import Candidate
 from app.models.document import Document
@@ -34,6 +35,7 @@ from app.schemas.ai.parsed_resume import ParsedResume
 from app.services.candidates.dedupe import can_merge, merge_into
 from app.services.candidates.profile import apply_extraction
 from app.services.processing import refresh_candidate
+from app.services.usage import record_ai_calls
 from app.storage.factory import get_storage
 from app.workers.tasks.base import PermanentTaskError, TaskSpec
 
@@ -124,7 +126,9 @@ async def run(session: AsyncSession, ctx: TenantContext, payload: dict[str, Any]
     await _extract_text(document)
 
     if llm_configured():
-        parsed, prompt_id, model_version, cache_hit = await _ai_parse(document)
+        with track_llm_usage() as calls:
+            parsed, prompt_id, model_version, cache_hit = await _ai_parse(document)
+        await record_ai_calls(session, ctx, "resume_parse", calls, document.id)
         profile, flagged = verify_evidence(parsed, document.extracted_text or "")
         email_item = profile["email"]
         email = None if email_item.get("flagged") else email_item.get("value")

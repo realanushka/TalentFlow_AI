@@ -17,7 +17,7 @@ does one thing: `claim_processing_job()` (worker queue claim, `0004`) and
 
 ## Tables
 
-[`applications`](#applications), [`audit_logs`](#audit-logs), [`candidate_embeddings`](#candidate-embeddings), [`candidate_skills`](#candidate-skills), [`candidates`](#candidates), [`documents`](#documents), [`interview_kits`](#interview-kits), [`interview_questions`](#interview-questions), [`invitations`](#invitations), [`job_embeddings`](#job-embeddings), [`job_skills`](#job-skills), [`jobs`](#jobs), [`match_results`](#match-results), [`memberships`](#memberships), [`notes`](#notes), [`notifications`](#notifications), [`organizations`](#organizations), [`processing_jobs`](#processing-jobs), [`stage_history`](#stage-history), [`users`](#users)
+[`applications`](#applications), [`audit_logs`](#audit-logs), [`candidate_embeddings`](#candidate-embeddings), [`candidate_skills`](#candidate-skills), [`candidates`](#candidates), [`documents`](#documents), [`feedback`](#feedback), [`interview_kits`](#interview-kits), [`interview_questions`](#interview-questions), [`invitations`](#invitations), [`job_embeddings`](#job-embeddings), [`job_skills`](#job-skills), [`jobs`](#jobs), [`match_results`](#match-results), [`memberships`](#memberships), [`notes`](#notes), [`notifications`](#notifications), [`organizations`](#organizations), [`processing_jobs`](#processing-jobs), [`stage_history`](#stage-history), [`usage_events`](#usage-events), [`users`](#users)
 
 ### applications
 
@@ -136,6 +136,23 @@ _RLS ✅_
 | `organization_id` | UUID | no | → `organizations.id` (cascade), indexed |
 
 Constraints and indexes: unique(organization_id, sha256)
+
+### feedback
+
+_RLS ✅_
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `user_id` | UUID | yes | → `users.id` (set null) |
+| `category` | varchar(20) | no |  |
+| `message` | TEXT | no |  |
+| `page` | varchar(200) | yes |  |
+| `rating` | INTEGER | yes |  |
+| `created_at` | timestamptz | no |  |
+| `id` | UUID | no | PK |
+| `organization_id` | UUID | no | → `organizations.id` (cascade), indexed |
+
+Constraints and indexes: index `ix_feedback_org_created` (feedback.organization_id, feedback.created_at)
 
 ### interview_kits
 
@@ -375,6 +392,22 @@ _RLS ✅_
 | `organization_id` | UUID | no | → `organizations.id` (cascade), indexed |
 
 Constraints and indexes: index `ix_stage_history_app_created` (stage_history.application_id, stage_history.created_at)
+
+### usage_events
+
+_RLS ✅_
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `user_id` | UUID | yes | → `users.id` (set null) |
+| `event` | varchar(50) | no |  |
+| `entity_id` | UUID | yes |  |
+| `props` | JSONB | no |  |
+| `created_at` | timestamptz | no |  |
+| `id` | UUID | no | PK |
+| `organization_id` | UUID | no | → `organizations.id` (cascade), indexed |
+
+Constraints and indexes: index `ix_usage_events_org_event_created` (usage_events.organization_id, usage_events.event, usage_events.created_at)
 
 ### users
 

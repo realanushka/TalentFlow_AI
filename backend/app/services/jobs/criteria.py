@@ -11,12 +11,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.extraction.evidence import canonical
 from app.ai.llm.factory import get_llm
 from app.ai.llm.structured import structured_call
+from app.ai.llm.usage import track_llm_usage
 from app.ai.prompts.loader import load_prompt
 from app.core.tenancy import TenantContext
 from app.schemas.ai.job_criteria import CriteriaSkill, JobCriteria
 from app.services.ai_errors import ai_request
 from app.services.audit.service import record
 from app.services.matching.skills import clean_skill, normalize_skill
+from app.services.usage import record_ai_calls
 
 PROMPT_NAME, PROMPT_VERSION = "job_criteria", "v1"
 MAX_DESCRIPTION_CHARS = 20_000
@@ -57,7 +59,7 @@ async def suggest_criteria(
     session: AsyncSession, ctx: TenantContext, *, title: str, description: str
 ) -> CriteriaSuggestion:
     prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
-    with ai_request():
+    with ai_request(), track_llm_usage() as calls:
         llm = get_llm()
         criteria = await structured_call(
             llm,
@@ -65,6 +67,7 @@ async def suggest_criteria(
             prompt=prompt.render(title=title, description=description[:MAX_DESCRIPTION_CHARS]),
             schema=JobCriteria,
         )
+    await record_ai_calls(session, ctx, "job_criteria", calls)
     haystack = canonical(f"{title}\n{description}")
     seen: set[str] = set()
     suggestion = CriteriaSuggestion(

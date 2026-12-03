@@ -84,6 +84,11 @@ function SignupForm() {
           minLength={8}
           required
         />
+        <p className="text-xs text-muted-foreground">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">beta terms</Link> and the{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">privacy notice</Link>.
+        </p>
         <Button type="submit" disabled={pending}>
           {pending ? "Creating account…" : "Create account"}
         </Button>

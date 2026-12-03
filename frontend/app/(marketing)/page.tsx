@@ -263,7 +263,11 @@ export default function LandingPage() {
           )}
         >
           <span>TalentFlow AI · beta</span>
-          <span>AI assists; people decide.</span>
+          <span className="flex gap-4">
+            <Link href="/terms" className="hover:text-foreground hover:underline">Beta terms</Link>
+            <Link href="/privacy" className="hover:text-foreground hover:underline">Privacy</Link>
+            <span>AI assists; people decide.</span>
+          </span>
         </div>
       </footer>
     </div>

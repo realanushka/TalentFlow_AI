@@ -1,0 +1,34 @@
+name: Bug
+description: Something is broken, wrong or shows an error
+labels: ["bug", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real candidates' personal details, resumes, keys or passwords here."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: /jobs/[id]/upload
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How bad is it?
+      options:
+        - Blocks the workflow (can't continue)
+        - Wrong result (data or AI output is wrong)
+        - Annoying (there is a workaround)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Feedback button, call with tester (Org label from the beta report), or own testing

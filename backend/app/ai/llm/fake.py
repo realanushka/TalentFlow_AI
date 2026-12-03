@@ -6,6 +6,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from app.ai.llm.usage import LLMCall, report
+
 Responder = Callable[[str, type[BaseModel]], Any]
 
 
@@ -35,5 +37,11 @@ class FakeLLM:
         else:
             reply = {}
         if isinstance(reply, Exception):
+            report(LLMCall(self.model_version, 0, 0, 1, ok=False))
             raise reply
-        return reply if isinstance(reply, str) else json.dumps(reply)
+        text = reply if isinstance(reply, str) else json.dumps(reply)
+        # Roughly 4 characters per token, like real tokenizers on English text.
+        report(
+            LLMCall(self.model_version, (len(system) + len(prompt)) // 4, len(text) // 4, 1, True)
+        )
+        return text

@@ -58,3 +58,10 @@ class SkillSource(StrEnum):
 class QuestionSource(StrEnum):
     AI = "ai"
     HUMAN = "human"
+
+
+class FeedbackCategory(StrEnum):
+    BUG = "bug"
+    UX = "ux"  # confusing / hard to use
+    FEATURE = "feature"  # idea or request
+    OTHER = "other"

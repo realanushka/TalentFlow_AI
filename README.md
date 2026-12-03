@@ -300,6 +300,7 @@ Free-tier notes: the backend sleeps when idle, so the first request after a brea
 | [`docs/database-schema.md`](docs/database-schema.md) | Every table and column, RLS notes (generated from the models) |
 | [`docs/api-design.md`](docs/api-design.md) | Conventions, permissions, every endpoint (generated from OpenAPI) |
 | [`docs/deployment.md`](docs/deployment.md) | Production setup on Render + Supabase, verification, troubleshooting |
+| [`docs/beta/`](docs/beta/README.md) | Beta playbook: outreach, onboarding, feedback triage, metrics, decision template |
 | [`docs/matching-methodology.md`](docs/matching-methodology.md) | Scoring formula, evaluation results, limitations |
 
 ## License

@@ -3,6 +3,7 @@
 from app.models.application import Application, Note, StageHistory
 from app.models.audit_log import AuditLog
 from app.models.base import Base
+from app.models.beta import Feedback, UsageEvent
 from app.models.candidate import Candidate, CandidateSkill
 from app.models.document import Document
 from app.models.embedding import CandidateEmbedding, JobEmbedding
@@ -22,6 +23,7 @@ __all__ = [
     "CandidateEmbedding",
     "CandidateSkill",
     "Document",
+    "Feedback",
     "Invitation",
     "InterviewKit",
     "InterviewQuestion",
@@ -35,5 +37,6 @@ __all__ = [
     "Organization",
     "ProcessingJob",
     "StageHistory",
+    "UsageEvent",
     "User",
 ]

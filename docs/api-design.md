@@ -62,6 +62,12 @@
 | `GET` | `/api/v1/documents/{document_id}/status` | Document Status |
 | `GET` | `/api/v1/documents/{document_id}/url` | A short-lived link to view the PDF. Every request is recorded in the audit log. |
 
+### feedback
+
+| Method | Path | Notes |
+|---|---|---|
+| `POST` | `/api/v1/feedback` | Stored in the sender's organization; read by the product team with |
+
 ### health
 
 | Method | Path | Notes |

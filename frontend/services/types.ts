@@ -58,3 +58,7 @@ export type Metric = Schemas["MetricRead"];
 export type AuditLog = Schemas["AuditLogRead"];
 export type AuditLogPage = Schemas["AuditLogPage"];
 export type OrganizationUpdate = Schemas["OrganizationUpdate"];
+
+// Week 5: beta feedback
+export type FeedbackCreate = Schemas["FeedbackCreate"];
+export type FeedbackCategory = Schemas["FeedbackCategory"];

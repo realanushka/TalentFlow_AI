@@ -8,6 +8,7 @@ from app.api.v1 import (
     audit,
     candidates,
     documents,
+    feedback,
     interviews,
     invitations,
     jobs,
@@ -30,3 +31,4 @@ api_router.include_router(matching.router)
 api_router.include_router(interviews.router)
 api_router.include_router(analytics.router)
 api_router.include_router(audit.router)
+api_router.include_router(feedback.router)
