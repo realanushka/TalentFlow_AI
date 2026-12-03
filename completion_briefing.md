@@ -3,26 +3,38 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-03 (Week 5 tooling built; the beta itself needs the live site and real testers).
+> **Last updated:** 2026-12-03 (all 6 phases' code committed; remaining work is manual: deploy, then run the beta).
 
 ## Progress at a glance
 
-| Phase | Plan steps | Status | Completed on |
-|---|---|---|---|
-| Phase 0: Project setup | Steps 1–10 | ✅ Done | 2026-11-29 |
-| Week 1: Foundation (login, organizations, isolation) | Steps 11–19 | ✅ Done (browser sign-up test pending, see below) | 2026-11-29 |
-| Week 2: Recruitment workflow | Steps 20–30 | ✅ Done and committed. Live upload waits for the `resumes` bucket (see Week 3 open items) | 2026-11-29 |
-| Week 3: AI features | Steps 31–42 | ✅ Done and committed (`2d4ac2f`); live Gemini + storage verified | 2026-12-02 |
-| Week 4: Quality & deployment | Steps 43–52 | 🟡 Everything buildable is built and tested. Going live on Render + recording the demo are your steps | 2026-12-02 |
-| Week 5: Beta launch | Steps 53–57 | 🟡 Claude's parts built and tested (feedback button, usage tracking, beta report, terms/privacy, playbook). Running the beta is yours: deploy, recruit testers, calls | 2026-12-03 |
+The plan (`docs/execution-plan.md`) has **6 phases (0–5) and 57 steps**. There is **no Week 6**: after Step 57 the beta results decide what gets built next.
 
+| Phase | When | Plan steps | Status | Code committed |
+|---|---|---|---|---|
+| **0**: Project setup | Day 0–1 | 1–10 | ✅ Done | 2026-11-29 |
+| **1**: Foundation (login, organizations, isolation) | Week 1 | 11–19 | ✅ Done | `a3e47dd`, 2026-11-29 |
+| **2**: Recruitment workflow | Week 2 | 20–30 | ✅ Done; live upload to the private `resumes` bucket verified | `e7d0f73`, 2026-11-29 |
+| **3**: AI features | Week 3 | 31–42 | ✅ Done; live Gemini verified, evaluation recorded | `2d4ac2f`, 2026-12-02 |
+| **4**: Quality & deployment | Week 4 | 43–52 | 🟡 All code done and tested. **Your steps left:** deploy online, E2E test on the live site, screenshots + demo video | `502b399`, 2026-12-02 |
+| **5**: Beta launch | Week 5 | 53–57 | 🟡 All tools done and tested. **Your steps left:** recruit testers, onboarding calls, weekly report + triage, final decision | `3d68b48`, 2026-12-03 |
+
+**What can wait and what can't**
+
+| Your step | Can it wait? |
+|---|---|
+| Fix your login, look at the demo organization | Anytime (15 min) |
+| Deploy online (`docs/deployment.md`) | Can wait, but the project isn't finished until it's live |
+| Screenshots + demo video | After deployment |
+| Beta (testers, calls, weekly report) | **Needs the live site**: only after deployment |
+
+**Optional while you look for testers.** Claude can build roadmap items before or alongside the beta: Word (DOCX) resumes, scanned-PDF support (OCR), bulk upload, email notifications. The plan prefers letting beta feedback choose, so these are guesses until testers confirm them.
 ---
 
-## Your to-do list (manual steps), as of 2026-12-02 (end of Week 4)
+## Your to-do list (manual steps), as of 2026-12-03
 
-All the code for Weeks 1–4 is written and tested. **Rechecked 2026-12-02:** Week 4 is committed (`502b399`); the app is **not deployed yet** and there are no screenshots yet. What's left can only be done by you, because it happens in **your** accounts (GitHub, Render, Supabase, Google). Never paste keys or passwords into the chat.
+All the code for all 6 phases is written, tested and committed (latest `3d68b48`, Week 5). **Rechecked 2026-12-03:** the app is **not deployed yet** and there are no screenshots yet. The steps below are Week 4's manual part; Week 5's manual part (running the beta) is at the bottom of this file and needs the live site. What's left can only be done by you, because it happens in **your** accounts (GitHub, Render, Supabase, Google). Never paste keys or passwords into the chat.
 
-**Already done ✅:** Gemini key added and verified · private `resumes` bucket created and live-tested · Week 3 committed.
+**Already done ✅:** Gemini key added and verified · private `resumes` bucket created and live-tested · Weeks 3, 4 and 5 committed.
 
 | # | What to do | How | Time |
 |---|---|---|---|
@@ -1165,7 +1177,7 @@ Modified: Gemini and fake adapters (report tokens/time, including thinking token
 6. **Onboard** each one with the 15-minute call in `docs\beta\onboarding.md`.
 7. **Every week:** `python scripts\beta_report.py --days 7 --save --feedback` against production (see `docs\beta\README.md`), triage into GitHub Issues, fix P0s (tell me what's broken and I'll fix it).
 8. **End of beta:** copy `docs\beta\decision-template.md`, fill it in with the report's numbers, and decide what to build next. I can help write it up from the report.
-9. **Commit Week 5:**
+9. ✅ **Week 5 committed** as `3d68b48` (2026-12-03). The commands below are kept for reference:
    ```powershell
    cd D:\TalentFlow_AI
    git add .
