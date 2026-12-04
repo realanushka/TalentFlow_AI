@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-04 (dashboard rebuilt and `testing.md` added; remaining work is manual: deploy, then run the beta).
+> **Last updated:** 2026-12-04 (Claude's work complete; **next: manual testing with `testing.md`**, then deploy, then the beta).
 
 ## Progress at a glance
 
@@ -22,7 +22,8 @@ The plan (`docs/execution-plan.md`) has **6 phases (0–5) and 57 steps**. There
 
 | Your step | Can it wait? |
 |---|---|
-| Fix your login, look at the demo organization | Anytime (15 min) |
+| **Manual testing on your computer (`testing.md`)** | **Do it now, before deploying** (3–4 h, can be split over days) |
+| Fix your login, look at the demo organization | Part of manual testing (stages D and E) |
 | Deploy online (`docs/deployment.md`) | Can wait, but the project isn't finished until it's live |
 | Screenshots + demo video | After deployment |
 | Beta (testers, calls, weekly report) | **Needs the live site**: only after deployment |
@@ -30,27 +31,34 @@ The plan (`docs/execution-plan.md`) has **6 phases (0–5) and 57 steps**. There
 **Optional while you look for testers.** Claude can build roadmap items before or alongside the beta: Word (DOCX) resumes, scanned-PDF support (OCR), bulk upload, email notifications. The plan prefers letting beta feedback choose, so these are guesses until testers confirm them.
 ---
 
-## Your to-do list (manual steps), as of 2026-12-03
+## Your to-do list (manual steps), as of 2026-12-04
 
-All the code for all 6 phases is written, tested and committed (latest `3d68b48`, Week 5). **Rechecked 2026-12-03:** the app is **not deployed yet** and there are no screenshots yet. The steps below are Week 4's manual part; Week 5's manual part (running the beta) is at the bottom of this file and needs the live site. What's left can only be done by you, because it happens in **your** accounts (GitHub, Render, Supabase, Google). Never paste keys or passwords into the chat.
+### Where things stand
 
-**Already done ✅:** Gemini key added and verified · private `resumes` bucket created and live-tested · Weeks 3, 4 and 5 committed.
+| | Status |
+|---|---|
+| **Claude's part** (all code, tests, docs for all 6 phases) | ✅ **Complete.** Latest commit `8f07bc7`, nothing uncommitted. 296 backend + 34 frontend automated tests pass |
+| Gemini key, private `resumes` bucket, commits to GitHub | ✅ Done by you |
+| **Manual testing** | ⏳ **Next: start now** |
+| Deployment, screenshots/video, beta | ⏳ After manual testing |
+
+**Order:** test on your computer → fix what's broken → deploy → screenshots/video → beta.
+
+### Steps
 
 | # | What to do | How | Time |
 |---|---|---|---|
-| 1 | **Save Week 4 to GitHub** | Committed as `502b399`. Check github.com → **Actions** shows a green ✅. | ✅ |
-| 1b | **Fix your login** (found 2026-12-03) | Everything was running correctly, but Supabase rejected the sign-in. Your project has **two accounts**: one confirmed (last successful login 29 Nov) and one **never confirmed**. If the page says *Invalid login credentials*: use the confirmed email, or click **Forgot password?** to set a new password. If it says *Email not confirmed*: use the other email, or click the link in Supabase's confirmation email (check Spam). | 5 min |
-| 2 | **Look at the demo data** | Start the app as usual, log in, and pick **"Northwind Talent (demo)"** in the organization switcher (top bar). I already created it for you: 3 jobs, 20 fictional candidates in every pipeline stage, match scores, an interview kit and 6 weeks of analytics. | 5 min |
-| 3 | **Click through the new Week 4 screens** | See "Try the app" steps 18–22 below (audit log, organization settings, deleting a candidate, the new landing page). | 10 min |
-| 4 | **Put the app online** | Follow **`docs\deployment.md`** step by step: (a) create a *second*, production Supabase project with a private `resumes` bucket, (b) run the migrations once and give the app's database role a password, (c) on render.com → New → **Blueprint** → choose your GitHub repo, (d) paste the secret values it asks for, (e) set Supabase's login URLs to your new web address. | ~1 hour |
-| 5 | **Run the automatic browser test** | Create a test account on the live site, then follow step 7.3 of `docs\deployment.md` (it signs in, creates a job, uploads a resume, checks the match and moves the stage). Tell me if anything fails. | 15 min |
-| 6 | **Screenshots + 2–3 minute demo video** | Record your screen walking through: create job → AI skill suggestions → upload → profile with evidence → match → interview kit → pipeline → analytics. Use the demo organization. Save screenshots into `docs\screenshots\` and tell me; I'll add them to the README. | 30 min |
-| — | *Optional:* Sentry error monitoring, Google sign-in | `docs\deployment.md` step 6, and Supabase → Authentication → Providers | — |
+| 1 | **Start Docker Desktop** | Wait for "Engine running" (on 2026-12-04 it was not running) | 2 min |
+| 2 | **Manual testing** | Open **`testing.md`** and follow it from the top: section 3 starts the app, section 2 is the roadmap (stages A–J). Covers the login fix (stage D), the demo organization, the new dashboard and every page. Record each result in its section 9 log | 3–4 h, can be split |
+| 3 | **Report failures** | For each ❌, send Claude the test ID (e.g. `UPL-07`), what you did and what you saw (no passwords or real personal data). Claude fixes it; re-test | as needed |
+| 4 | **Check GitHub Actions** | github.com/realanushka/TalentFlow_AI → **Actions**: latest run green ✅ | 2 min |
+| 5 | **Put the app online** | Follow **`docs\deployment.md`** step by step: production Supabase project with a private `resumes` bucket → migrations and app-role password → Render **Blueprint** → secrets (incl. `NEXT_PUBLIC_OPERATOR_NAME`, `NEXT_PUBLIC_CONTACT_EMAIL`) → Supabase login URLs. Prepare passwords and accounts first (Render via GitHub; Sentry optional) | ~1 h |
+| 6 | **Test the live site** | Create a test account on it, run the browser test (`docs\deployment.md` step 7.3), and repeat a short version of `testing.md` stages C–G there | 30 min |
+| 7 | **Screenshots + 2–3 minute demo video** | Use the demo organization: job → AI suggestions → upload → profile with evidence → match → interview kit → pipeline → analytics. Screenshots into `docs\screenshots\`, then tell Claude to add them to the README | 30 min |
+| 8 | **Run the beta** | `docs\beta\README.md` (see the Week 5 section at the bottom of this file) | ~2 weeks |
+| — | *Optional:* Sentry error monitoring, Google sign-in | `docs\deployment.md` step 6; Supabase → Authentication → Providers | — |
 
-**After deployment: run the beta (Week 5).** Everything you need is in **`docs\beta\README.md`**. See the Week 5 section at the bottom of this file for your step-by-step list.
-
-> ⚠️ **Before any real person's resume goes into the live site:** turn on billing for your Gemini key's Google Cloud project and add a budget alert (`docs\deployment.md` step 5). On the free tier, Google may use the text you send.
-
+> ⚠️ **Before any real person's resume goes into the live site:** turn on billing for your Gemini key's Google Cloud project and add a budget alert (`docs\deployment.md` step 5). Until then, use only the fictional resumes in `scripts\labeled_data\pdfs\`.
 ---
 
 ## How to run the project
