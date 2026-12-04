@@ -1185,3 +1185,62 @@ Modified: Gemini and fake adapters (report tokens/time, including thinking token
    git push
    ```
 
+
+---
+
+## Summary of every phase (short version)
+
+A quick, plain-language recap of what each phase built. The detailed sections above have the full file lists and test results.
+
+### Phase 0: Project setup (Day 0–1) ✅
+Set up the empty project so everything else has a place to live.
+- Python backend (FastAPI) and web frontend (Next.js) skeletons
+- Local database in Docker (PostgreSQL with the vector extension)
+- `requirements.txt`, `.env.example`, first database migration
+- Automatic checks on GitHub (CI) for every push
+
+### Phase 1 / Week 1: Foundation ✅
+Made the app safe to use by more than one company.
+- Sign up, sign in, email confirmation, password reset (Supabase)
+- Create an organization; invite teammates with roles: owner, admin, recruiter, viewer
+- **Data isolation**: one organization can never see another's data, enforced in the code *and* in the database (row-level security), with an automated attack test suite
+- Error messages, logging without personal data
+
+### Phase 2 / Week 2: Recruitment workflow ✅
+The everyday recruiting tool, without AI yet.
+- Jobs: create, edit, open/pause/close, archive, required and preferred skills
+- Resume upload (PDF): safety checks, private storage, duplicate detection
+- Background worker that reads the text out of each PDF
+- Candidates list and profile, pipeline board (drag between stages), stage history, notes, notifications
+
+### Phase 3 / Week 3: AI features ✅
+Added the AI, always showing its evidence and always leaving the decision to people.
+- Google Gemini reads each resume into a structured profile; **every value comes with a quote from the resume**, and unsupported values are flagged
+- Recruiters can correct any field; corrections always win
+- AI suggests a job's skills from its description
+- Match score per candidate with a clear explanation: matched and missing skills, experience, uncertain items
+- Interview questions grouped by skill, which recruiters edit and approve
+- Analytics page; an evaluation of the AI on 20 fictional resumes (98% skill precision)
+
+### Phase 4 / Week 4: Quality & deployment 🟡
+Made it safe, polished and ready to go online.
+- Audit log of sensitive actions; permanent candidate deletion; automatic deletion after a retention period
+- Rate limits against abuse; privacy checks on logs and error reports; security headers
+- Landing page, loading placeholders, end-to-end browser test
+- Docker image and Render setup for deployment, demo data script, generated docs
+- **Left for you:** put it online (`docs/deployment.md`), test the live site, screenshots and demo video
+
+### Phase 5 / Week 5: Beta launch 🟡
+Tools to run a beta with real recruiters and learn from it.
+- In-app **Feedback** button; beta terms and privacy notice pages
+- Anonymous usage tracking (no personal data) and a weekly **beta report**: funnel, repeat use, failures, AI cost and speed
+- Playbook: outreach messages, onboarding call script, feedback triage, GitHub issue forms, decision template (`docs/beta/`)
+- **Left for you:** find 5–10 testers, onboarding calls, weekly report, decide what to build next
+
+### Overall
+| | |
+|---|---|
+| Phases | 6 (0–5), 57 steps. There is no Week 6: the beta decides what comes next |
+| Code | All phases committed (latest `3d68b48`) |
+| Tests | 296 backend + 31 frontend, all passing |
+| What's left | Manual only: deploy online → run the beta |
