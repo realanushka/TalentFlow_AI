@@ -221,6 +221,7 @@ npm install
 | Login works but pages say "Cannot reach the server" | Backend not running on port 8000 |
 | `Another next dev server is already running` | One is already open on port 3000. Use it, or close that terminal first |
 | A page returns **500** in dev after running `npm run build` | Stop the dev server (`Ctrl+C`) and start it again |
+| Browser shows **Runtime ChunkLoadError** ("Failed to load chunk /_next/static/chunks/…") | The dev server's files were replaced, usually by running a production build (`npm run build`) while `npm run dev` was open. Stop the frontend (Ctrl+C), run `Remove-Item -Recurse -Force .next` in `frontend\`, start `npm run dev` again, then hard-refresh the browser (Ctrl+Shift+R). To build while dev is running, use a separate folder: `$env:NEXT_DIST_DIR=".next-build"; npm run build` |
 | Verification email link says "invalid or expired" | Make sure Supabase → Authentication → URL Configuration has Site URL `http://localhost:3000` and redirect `http://localhost:3000/auth/callback` |
 | Login page says **"Invalid login credentials"** | Wrong email/password pair. Use **Forgot password?** on the login page to set a new one (the email link needs the URL Configuration above) |
 | Login page says **"Email not confirmed"** | That account never clicked its confirmation email. Click the link in it (check Spam), or sign in with an already-confirmed email |

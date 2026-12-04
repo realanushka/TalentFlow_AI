@@ -108,6 +108,11 @@ Keep an eye on window 2 while testing. Every request prints one JSON line. A lin
 **route and status only**. Lines with `"level": "WARNING"` for expected failures (for example a
 rejected upload) are fine.
 
+**If the browser shows `Runtime ChunkLoadError`:** stop window 3 (Ctrl+C), run
+`Remove-Item -Recurse -Force .next` inside `D:\TalentFlow_AI\frontend`, start `npm run dev`
+again and press Ctrl+Shift+R in the browser. It happens when a production build replaces the
+dev server's files; it isn't an app bug. Mark the test you were on as ⏭ and redo it.
+
 ### 3.4 Test accounts you need
 
 | Account | Use | How |

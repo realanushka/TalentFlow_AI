@@ -12,6 +12,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Optional separate output folder (NEXT_DIST_DIR=.next-build) so a production build can
+  // run while `npm run dev` is open without replacing the dev server's files
+  // (that causes "ChunkLoadError" in the browser). Default stays ".next" (Render uses it).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   poweredByHeader: false,
   async headers() {
