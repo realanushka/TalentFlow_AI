@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-03 (all 6 phases' code committed; remaining work is manual: deploy, then run the beta).
+> **Last updated:** 2026-12-04 (dashboard rebuilt and `testing.md` added; remaining work is manual: deploy, then run the beta).
 
 ## Progress at a glance
 
@@ -56,6 +56,8 @@ All the code for all 6 phases is written, tested and committed (latest `3d68b48`
 ## How to run the project
 
 > Kept up to date as the project grows. Commands are for Windows PowerShell.
+
+> **Full manual test plan:** [`testing.md`](testing.md): every page, step by step, with expected results, a guide to every helper file, and a testing roadmap.
 
 ### Every time: start the 3 parts
 
@@ -1186,6 +1188,18 @@ Modified: Gemini and fake adapters (report tokens/time, including thinking token
    ```
 
 
+
+---
+
+## After Week 5: testing guide and dashboard (2026-12-04) ✅
+
+| Change | Details |
+|---|---|
+| **`testing.md`** (new, project root) | Manual test plan: 26 pages, 190+ numbered tests with steps and expected results, a file usage guide, roles and isolation checks, and a 10-stage roadmap with a sign-off checklist |
+| **`scripts/make_test_files.py`** (new) | Creates 7 edge-case upload files in `test_files/` (git-ignored): scanned, fake, empty, locked, 21 pages, 11 MB, `.txt`. Each one was run through the real upload validation and gives exactly the error the guide says |
+| **Dashboard rebuilt** (`frontend/app/(app)/dashboard/page.tsx`) | Found while writing `testing.md`: it still showed the Week 1 placeholder ("Recruiting features arrive over the next weeks"). Now: **Getting started** checklist (create job → open it → upload resumes → invite a teammate; ticks itself off, hidden for viewers and once done), 4 key numbers (with "Not enough data yet" below 5 data points), pipeline snapshot, open jobs, recent candidates, quick actions for recruiters and above, skeleton loading and Try again on errors. No backend change needed |
+| **Tests** | `frontend/tests/unit/dashboard.test.tsx`: new organization checklist, real numbers and lists, viewer sees no create actions. Frontend **34 passing** (was 31); lint, typecheck and build clean |
+
 ---
 
 ## Summary of every phase (short version)
@@ -1242,5 +1256,5 @@ Tools to run a beta with real recruiters and learn from it.
 |---|---|
 | Phases | 6 (0–5), 57 steps. There is no Week 6: the beta decides what comes next |
 | Code | All phases committed (latest `3d68b48`) |
-| Tests | 296 backend + 31 frontend, all passing |
+| Tests | 296 backend + 34 frontend, all passing |
 | What's left | Manual only: deploy online → run the beta |

@@ -29,3 +29,6 @@ frontend/test-results/
 
 # Beta: tester feedback exports may contain personal details
 beta_private/
+
+# Generated test files (scripts/make_test_files.py)
+test_files/
