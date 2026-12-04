@@ -81,9 +81,8 @@ docker compose ps          # talentflow-db should be "Up (healthy)"
 **Terminal 2: backend API** (http://localhost:8000)
 ```powershell
 cd D:\TalentFlow_AI\backend
-..\venv\Scripts\Activate.ps1
-alembic upgrade head       # applies any new migrations; safe to run every time
-uvicorn app.main:app --reload
+..\venv\Scripts\python.exe -m alembic upgrade head            # applies any new migrations; safe every time
+..\venv\Scripts\python.exe -m uvicorn app.main:app --reload   # always uses the project's Python
 ```
 
 **Terminal 3: frontend web app** (http://localhost:3000)
@@ -214,6 +213,7 @@ npm install
 
 | Problem | Fix |
 |---|---|
+| Backend won't start: **`ModuleNotFoundError: No module named 'sentry_sdk'`** (or `fastapi`, `google`…), and the traceback mentions `Python311` | The backend ran with Windows' own Python instead of the project's `venv` (the venv wasn't activated, so the `uvicorn` from Python 3.11 was used). Start it with `..\venv\Scripts\python.exe -m uvicorn app.main:app --reload` from `backend\`, or activate first and check that `(venv)` shows in the prompt |
 | `Activate.ps1 cannot be loaded` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then reopen PowerShell |
 | `failed to connect to the docker API` | Start Docker Desktop and wait for "Engine running" |
 | `connection refused` / `password authentication failed for user "talentflow_app"` | Database not running (`docker compose up -d db`), or the one-time `ALTER ROLE talentflow_app LOGIN …` command hasn't been run on this database |
@@ -233,7 +233,7 @@ npm install
 | Upload says **"File storage is unavailable"** and the backend log shows HTTP 400 | The private bucket `resumes` doesn't exist yet: Supabase → Storage → **New bucket** → name `resumes`, **Public off** |
 | Resume **Failed: AI not configured** / AI buttons say "AI features are not configured" | `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` are missing in `backend\.env`. See "AI setup" |
 | Resume **Failed: llm_config_error** | The Gemini key or model name is wrong. Run `python scripts\check_ai.py` |
-| AI calls fail with "busy or unavailable" | Free-tier rate limit (requests per minute). Wait a minute; queued resumes retry automatically |
+| AI buttons say **"The AI service is busy or unavailable"** | Google's free tier is overloaded (503 "high demand") or the per-minute limit was hit. Since 2026-12-04 the app retries automatically (2 more tries) and then switches to the backup models in `LLM_FALLBACK_MODELS` (`backend\.env`), so this should be rare. If it still appears: wait a minute and try again; restart the backend after changing `.env` |
 | Match says **Calculating…** for a long time | Scores are computed by the background worker after each change. Check the backend terminal for errors |
 | "Too many uploads / AI requests / invitations. Please wait N seconds" | The per-person rate limit (Week 4). Wait the time shown. Limits can be changed with `RATE_LIMIT_*` in `backend\.env` |
 | "Your organization reached today's resume processing limit" | The per-organization daily cap (`ORG_DAILY_PROCESSING_LIMIT`, default 100). Resets at midnight UTC |
@@ -1207,6 +1207,7 @@ Modified: Gemini and fake adapters (report tokens/time, including thinking token
 | **`testing.md`** (new, project root) | Manual test plan: 26 pages, 190+ numbered tests with steps and expected results, a file usage guide, roles and isolation checks, and a 10-stage roadmap with a sign-off checklist |
 | **`scripts/make_test_files.py`** (new) | Creates 7 edge-case upload files in `test_files/` (git-ignored): scanned, fake, empty, locked, 21 pages, 11 MB, `.txt`. Each one was run through the real upload validation and gives exactly the error the guide says |
 | **Dashboard rebuilt** (`frontend/app/(app)/dashboard/page.tsx`) | Found while writing `testing.md`: it still showed the Week 1 placeholder ("Recruiting features arrive over the next weeks"). Now: **Getting started** checklist (create job → open it → upload resumes → invite a teammate; ticks itself off, hidden for viewers and once done), 4 key numbers (with "Not enough data yet" below 5 data points), pipeline snapshot, open jobs, recent candidates, quick actions for recruiters and above, skeleton loading and Try again on errors. No backend change needed |
+| **AI "busy" errors fixed** | The Jobs page's **Suggest from description** failed with "The AI service is busy or unavailable": a live test showed Google answering **503 "high demand"** on 2 of 3 requests. The Gemini adapter now **retries** busy/timeout errors (2 more tries, 1.5 s then 3 s plus jitter) and then tries **backup models** (`LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.1-flash-lite`, added to `backend\.env`); a misconfigured main model still fails at once. Per-attempt timeout lowered from 60 s to 30 s. The model that actually answered is recorded in the `ai.call` usage events. 5 new unit tests; 5 of 5 live requests succeeded afterwards |
 | **Tests** | `frontend/tests/unit/dashboard.test.tsx`: new organization checklist, real numbers and lists, viewer sees no create actions. Frontend **34 passing** (was 31); lint, typecheck and build clean |
 
 ---

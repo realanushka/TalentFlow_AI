@@ -27,6 +27,9 @@ def get_llm() -> LLMClient:
             api_key=settings.LLM_API_KEY,
             model=settings.LLM_MODEL,
             timeout_seconds=settings.LLM_TIMEOUT_SECONDS,
+            fallback_models=[m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",")],
+            retries=settings.LLM_RETRIES,
+            retry_base_seconds=settings.LLM_RETRY_BASE_SECONDS,
         )
         return _cached
     raise LLMNotConfigured(f"Unsupported LLM_PROVIDER: {provider or '(empty)'}")

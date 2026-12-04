@@ -37,7 +37,12 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str | None = None  # "gemini" (tests use a fake)
     LLM_MODEL: str | None = None
     LLM_API_KEY: str | None = None
-    LLM_TIMEOUT_SECONDS: float = 60.0
+    LLM_TIMEOUT_SECONDS: float = 30.0  # per attempt; normal answers take 2-8 s
+    # Busy/timeout errors (Gemini free tier: 503 "high demand") are retried, then the
+    # fallback models are tried in order. Comma-separated, e.g. "gemini-3.5-flash".
+    LLM_FALLBACK_MODELS: str = ""
+    LLM_RETRIES: int = 2
+    LLM_RETRY_BASE_SECONDS: float = 1.5
     EMBEDDING_PROVIDER: str | None = None  # "gemini"
     EMBEDDING_MODEL: str | None = None
     EMBEDDING_API_KEY: str | None = None

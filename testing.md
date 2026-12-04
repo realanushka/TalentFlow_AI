@@ -79,9 +79,8 @@ docker compose ps          # talentflow-db must show "Up (healthy)"
 **Window 2: backend API** (keep open)
 ```powershell
 cd D:\TalentFlow_AI\backend
-..\venv\Scripts\Activate.ps1
-alembic upgrade head
-uvicorn app.main:app --reload
+..\venv\Scripts\python.exe -m alembic upgrade head            # applies any new migrations; safe every time
+..\venv\Scripts\python.exe -m uvicorn app.main:app --reload   # always uses the project's Python
 ```
 Wait for `Application startup complete`.
 
@@ -107,6 +106,8 @@ Keep an eye on window 2 while testing. Every request prints one JSON line. A lin
 `"status": 500` or the word `Traceback` means a bug: write down the test ID and copy the
 **route and status only**. Lines with `"level": "WARNING"` for expected failures (for example a
 rejected upload) are fine.
+
+**If the backend fails with `No module named 'sentry_sdk'`** (traceback mentions `Python311`): it was started with Windows' own Python, not the project's. Use the two `..\venv\Scripts\python.exe -m …` commands above exactly as written.
 
 **If the browser shows `Runtime ChunkLoadError`:** stop window 3 (Ctrl+C), run
 `Remove-Item -Recurse -Force .next` inside `D:\TalentFlow_AI\frontend`, start `npm run dev`
@@ -739,7 +740,7 @@ Expected behavior, not bugs (unless the description below is wrong):
 | Scanned PDFs | Fail with "scanned PDF" | No OCR yet (roadmap) |
 | Word (.docx) resumes | Rejected | PDF only (roadmap) |
 | Google sign-in | "provider is not enabled" | Until enabled in Supabase |
-| AI on free tier | Occasionally "busy or unavailable" (Google's 503) | Retried automatically for uploads; for buttons, wait a minute |
+| AI on free tier | Rarely "busy or unavailable" (Google's 503) | Retried automatically (2 more tries, then backup models). If it still shows: wait a minute and try again |
 | First request after a pause (online version) | Slow (30–60 s) | Free hosting wakes up from sleep |
 | Retention purge | Not visible immediately | Runs every 6 hours; automated test covers it |
 | Signed resume links | Stop working after 5 minutes | By design (privacy) |
