@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase", () => ({
   }),
 }));
 
-import { api, ApiError, setActiveOrgHeader } from "@/lib/api-client";
+import { api, ApiError, errorMessage, setActiveOrgHeader } from "@/lib/api-client";
 
 const fetchMock = vi.fn();
 
@@ -67,6 +67,28 @@ describe("api()", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(403);
     expect(error.code).toBe("permission_denied");
+  });
+
+  it("names the rejected field instead of 'Request validation failed'", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: 422,
+          code: "validation_error",
+          title: "Request validation failed",
+          errors: [
+            { loc: ["body", "required_skills", 2], msg: "String should have at most 100 characters", type: "string_too_long" },
+            { loc: ["body"], msg: "Value error, minimum experience can't be more than maximum experience", type: "value_error" },
+          ],
+        }),
+        { status: 422, headers: { "Content-Type": "application/problem+json" } },
+      ),
+    );
+    const err = await apiError(api("/jobs", { method: "POST", body: {} }));
+    expect(errorMessage(err)).toBe(
+      "Please check: Required skills (item 3): string should have at most 100 characters; " +
+        "Minimum experience can't be more than maximum experience.",
+    );
   });
 
   it("reports network failures clearly", async () => {

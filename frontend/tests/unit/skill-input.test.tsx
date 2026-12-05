@@ -35,6 +35,32 @@ describe("SkillInput", () => {
   });
 });
 
+describe("SkillInput limits (same as the API)", () => {
+  it("splits a pasted list into separate skills", () => {
+    render(<Harness />);
+    fireEvent.paste(screen.getByRole("textbox"), { clipboardData: { getData: () => "Python, SQL; Docker" } });
+    expect(screen.getByTestId("value").textContent).toBe("Python|SQL|Docker");
+  });
+
+  it("rejects a skill longer than 100 characters with a clear message", () => {
+    render(<Harness initial={["Python"]} />);
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "Experience building scalable REST APIs ".repeat(3) } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByTestId("value").textContent).toBe("Python");
+    expect(screen.getByRole("alert")).toHaveTextContent(/too long/);
+  });
+
+  it("stops at 50 skills", () => {
+    render(<Harness initial={Array.from({ length: 50 }, (_, i) => `skill${i}`)} />);
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "one more" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.getByTestId("value").textContent?.split("|")).toHaveLength(50);
+    expect(screen.getByRole("alert")).toHaveTextContent(/At most 50/);
+  });
+});
+
 describe("ProcessingStatus", () => {
   it("explains a scanned-PDF failure in plain language", () => {
     render(<ProcessingStatus status="failed" errorCode="no_text_layer" />);

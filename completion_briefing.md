@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-04 (Claude's work complete; **next: manual testing with `testing.md`**, then deploy, then the beta).
+> **Last updated:** 2026-12-05 (fixes from manual testing: AI busy errors, job form validation, run/troubleshooting docs; **next: continue manual testing with `testing.md`**, then deploy, then the beta).
 
 ## Progress at a glance
 
@@ -37,7 +37,7 @@ The plan (`docs/execution-plan.md`) has **6 phases (0–5) and 57 steps**. There
 
 | | Status |
 |---|---|
-| **Claude's part** (all code, tests, docs for all 6 phases) | ✅ **Complete.** Latest commit `8f07bc7`, nothing uncommitted. 296 backend + 34 frontend automated tests pass |
+| **Claude's part** (all code, tests, docs for all 6 phases) | ✅ **Complete.** Latest commit `a7ed904` (the job-form validation fix is not committed yet). 301 backend + 38 frontend automated tests pass |
 | Gemini key, private `resumes` bucket, commits to GitHub | ✅ Done by you |
 | **Manual testing** | ⏳ **Next: start now** |
 | Deployment, screenshots/video, beta | ⏳ After manual testing |
@@ -221,6 +221,7 @@ npm install
 | Login works but pages say "Cannot reach the server" | Backend not running on port 8000 |
 | `Another next dev server is already running` | One is already open on port 3000. Use it, or close that terminal first |
 | A page returns **500** in dev after running `npm run build` | Stop the dev server (`Ctrl+C`) and start it again |
+| A form says **"Please check: <field>: …"** (formerly "Request validation failed") | The server rejected that field: fix it as described (for example shorten a skill, or make minimum experience ≤ maximum). Window 2 logs a `validation_error` line naming the field |
 | Browser shows **Runtime ChunkLoadError** ("Failed to load chunk /_next/static/chunks/…") | The dev server's files were replaced, usually by running a production build (`npm run build`) while `npm run dev` was open. Stop the frontend (Ctrl+C), run `Remove-Item -Recurse -Force .next` in `frontend\`, start `npm run dev` again, then hard-refresh the browser (Ctrl+Shift+R). To build while dev is running, use a separate folder: `$env:NEXT_DIST_DIR=".next-build"; npm run build` |
 | Verification email link says "invalid or expired" | Make sure Supabase → Authentication → URL Configuration has Site URL `http://localhost:3000` and redirect `http://localhost:3000/auth/callback` |
 | Login page says **"Invalid login credentials"** | Wrong email/password pair. Use **Forgot password?** on the login page to set a new one (the email link needs the URL Configuration above) |
@@ -1200,7 +1201,7 @@ Modified: Gemini and fake adapters (report tokens/time, including thinking token
 
 ---
 
-## After Week 5: testing guide and dashboard (2026-12-04) ✅
+## After Week 5: testing guide, dashboard and fixes from manual testing (2026-12-04 to 2026-12-05) ✅
 
 | Change | Details |
 |---|---|
@@ -1208,7 +1209,9 @@ Modified: Gemini and fake adapters (report tokens/time, including thinking token
 | **`scripts/make_test_files.py`** (new) | Creates 7 edge-case upload files in `test_files/` (git-ignored): scanned, fake, empty, locked, 21 pages, 11 MB, `.txt`. Each one was run through the real upload validation and gives exactly the error the guide says |
 | **Dashboard rebuilt** (`frontend/app/(app)/dashboard/page.tsx`) | Found while writing `testing.md`: it still showed the Week 1 placeholder ("Recruiting features arrive over the next weeks"). Now: **Getting started** checklist (create job → open it → upload resumes → invite a teammate; ticks itself off, hidden for viewers and once done), 4 key numbers (with "Not enough data yet" below 5 data points), pipeline snapshot, open jobs, recent candidates, quick actions for recruiters and above, skeleton loading and Try again on errors. No backend change needed |
 | **AI "busy" errors fixed** | The Jobs page's **Suggest from description** failed with "The AI service is busy or unavailable": a live test showed Google answering **503 "high demand"** on 2 of 3 requests. The Gemini adapter now **retries** busy/timeout errors (2 more tries, 1.5 s then 3 s plus jitter) and then tries **backup models** (`LLM_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.1-flash-lite`, added to `backend\.env`); a misconfigured main model still fails at once. Per-attempt timeout lowered from 60 s to 30 s. The model that actually answered is recorded in the `ai.call` usage events. 5 new unit tests; 5 of 5 live requests succeeded afterwards |
-| **Tests** | `frontend/tests/unit/dashboard.test.tsx`: new organization checklist, real numbers and lists, viewer sees no create actions. Frontend **34 passing** (was 31); lint, typecheck and build clean |
+| **"Request validation failed" on the Jobs page fixed** | The skills box accepted anything, but the API allows at most **100 characters per skill** and **50 skills per list**, so a pasted sentence or long phrase made the whole job be rejected with only a generic message. Now: the skills box enforces both limits with an inline message, and splits pasted lists ("Python, SQL; Docker" or one per line) into separate skills. **Every page** now shows which field was rejected and why ("Please check: Required skills (item 3): …") instead of "Request validation failed". The backend log records the failing field and error type (never the value). 4 new frontend tests (38 total) |
+| **Run and troubleshooting fixes** | Found during manual testing: **`ChunkLoadError`** in the browser (a production build had replaced the dev server's files; builds can now use a separate `.next-build` folder) and backend **`No module named 'sentry_sdk'`** (started with Windows' Python 3.11 instead of the project venv; run commands now call `..\venv\Scripts\python.exe -m …` directly). Both are in "Common problems" and `testing.md` |
+| **Tests** | New: `dashboard.test.tsx` (checklist, numbers, viewer), skill-input limits and paste splitting, field-level error message, Gemini retry and fallback (`backend/tests/unit/test_gemini_retry.py`). Totals: **backend 301**, **frontend 38**, all passing; lint, typecheck and build clean |
 
 ---
 
@@ -1266,5 +1269,5 @@ Tools to run a beta with real recruiters and learn from it.
 |---|---|
 | Phases | 6 (0–5), 57 steps. There is no Week 6: the beta decides what comes next |
 | Code | All phases committed (latest `3d68b48`) |
-| Tests | 296 backend + 34 frontend, all passing |
+| Tests | 301 backend + 38 frontend, all passing |
 | What's left | Manual only: deploy online → run the beta |

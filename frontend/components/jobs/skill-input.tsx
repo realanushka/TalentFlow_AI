@@ -4,7 +4,14 @@ import { useState, type KeyboardEvent } from "react";
 
 import { Input } from "@/components/ui/input";
 
-/** Tag-style input: type a skill and press Enter or comma. Backspace removes the last one. */
+// Same limits as the API (schemas/job.py): longer names or more skills are rejected there.
+export const MAX_SKILL_LENGTH = 100;
+export const MAX_SKILLS = 50;
+
+/**
+ * Tag-style input: type a skill and press Enter or comma. Backspace removes the last one.
+ * Pasted lists ("Python, SQL; Docker" or one per line) become separate skills.
+ */
 export function SkillInput({
   id,
   value,
@@ -17,11 +24,27 @@ export function SkillInput({
   placeholder?: string;
 }) {
   const [draft, setDraft] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
 
   function add(raw: string) {
-    const skill = raw.trim().replace(/\s+/g, " ");
-    if (!skill) return;
-    if (!value.some((s) => s.toLowerCase() === skill.toLowerCase())) onChange([...value, skill]);
+    const next = [...value];
+    let issue: string | null = null;
+    for (const part of raw.split(/[,;\n]/)) {
+      const skill = part.trim().replace(/\s+/g, " ");
+      if (!skill) continue;
+      if (skill.length > MAX_SKILL_LENGTH) {
+        issue = `"${skill.slice(0, 30)}…" is too long: keep each skill under ${MAX_SKILL_LENGTH} characters (e.g. "Python", not a sentence).`;
+        continue;
+      }
+      if (next.some((s) => s.toLowerCase() === skill.toLowerCase())) continue;
+      if (next.length >= MAX_SKILLS) {
+        issue = `At most ${MAX_SKILLS} skills per list.`;
+        break;
+      }
+      next.push(skill);
+    }
+    if (next.length !== value.length) onChange(next);
+    setProblem(issue);
     setDraft("");
   }
 
@@ -58,9 +81,23 @@ export function SkillInput({
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={onKeyDown}
+        onPaste={(e) => {
+          const text = e.clipboardData.getData("text");
+          if (/[,;\n]/.test(text)) {
+            e.preventDefault();
+            add(draft + text);
+          }
+        }}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problem ? `${id}-problem` : undefined}
         onBlur={() => add(draft)}
         placeholder={placeholder ?? "Type a skill and press Enter"}
       />
+      {problem && (
+        <p id={`${id}-problem`} role="alert" className="text-xs text-destructive">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

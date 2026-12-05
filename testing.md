@@ -417,6 +417,8 @@ Sign in as **A**, in **your own** organization (not the demo).
 | JOB-04 | **New job**: leave Title empty → **Create job** | The browser blocks it (title required, 2+ characters) |
 | JOB-05 | Experience Min 8, Max 3 → **Create job** | Error "Minimum experience can't be more than maximum." |
 | JOB-06 | Title "Backend Engineer", Department "Engineering", Location "Remote", Type Full time, Experience 3 to 7. Required skills: type `Python` + Enter, `PostgreSQL` + Enter. Type `python` + Enter again | Skills appear as chips; the second "python" is ignored (no duplicates, case-insensitive); × removes a chip |
+| JOB-06b | Paste `Python, SQL; Docker` into **Required skills** | Becomes 3 separate skills |
+| JOB-06c | Type a whole sentence (over 100 characters) as a skill → Enter | Not added; red message: "… is too long: keep each skill under 100 characters" |
 | JOB-07 | Paste this description: *"Build and run the Python services behind our logistics platform: REST APIs, PostgreSQL data models and Docker-based deployments. Kubernetes, AWS and Redis experience is a plus."* → **Suggest from description** | "Reading…", then suggestions: **Required** (e.g. Python, PostgreSQL, REST APIs, Docker) and **Preferred** (e.g. Kubernetes, AWS, Redis) as tickable chips. Hovering a chip shows its quote |
 | JOB-08 | Untick one suggestion → **Add selected to the form** | Ticked skills are added to the right lists without duplicates; experience fills in only if those boxes were empty |
 | JOB-09 | **Suggest** with a 1-line description | Hint: "Enter a title and at least a few sentences of description first." (no AI call) |
@@ -694,7 +696,7 @@ Run these before manual testing (Stage A) and again before a release.
 ```powershell
 cd D:\TalentFlow_AI\backend
 ..\venv\Scripts\Activate.ps1
-pytest                 # expected: 296 passed
+pytest                 # expected: 301 passed
 pytest tests/tenancy   # just the organization-isolation attack suite
 ruff check .           # expected: All checks passed!
 mypy app               # expected: Success: no issues found
@@ -703,7 +705,7 @@ mypy app               # expected: Success: no issues found
 ### 7.2 Frontend
 ```powershell
 cd D:\TalentFlow_AI\frontend
-npm run test           # expected: 34 passed
+npm run test           # expected: 38 passed
 npm run lint           # expected: no output (no problems)
 npm run typecheck      # expected: no output
 npm run build          # expected: 28 routes built
@@ -763,7 +765,7 @@ Open a GitHub issue with the **Bug** template, or send it to Claude to fix.
 
 ### Sign-off checklist
 
-- [ ] Stage A: health checks and all automated tests pass (296 backend, 34 frontend)
+- [ ] Stage A: health checks and all automated tests pass (301 backend, 38 frontend)
 - [ ] Stage C: public pages
 - [ ] Stage D: sign up, sign in, password reset, sign out
 - [ ] Stage E: onboarding, switcher, team and invitations, bell, feedback

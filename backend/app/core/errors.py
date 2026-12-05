@@ -114,6 +114,13 @@ def register_error_handlers(app: FastAPI) -> None:
             {"loc": list(e.get("loc", [])), "msg": e.get("msg", ""), "type": e.get("type", "")}
             for e in exc.errors()
         ]
+        # Which fields failed and why (location + error type only), for diagnosing 422s.
+        logger.info(
+            "validation_error",
+            extra={
+                "fields": ", ".join(f"{'.'.join(map(str, e['loc']))}:{e['type']}" for e in errors)
+            },
+        )
         return problem(
             422, "validation_error", "Request validation failed", extra={"errors": errors}
         )

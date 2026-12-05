@@ -37,7 +37,7 @@ class JobCreate(BaseModel):
             and self.experience_max is not None
             and self.experience_min > self.experience_max
         ):
-            raise ValueError("experience_min can't be greater than experience_max")
+            raise ValueError("minimum experience can't be more than maximum experience")
         return self
 
 
