@@ -8,6 +8,7 @@ import { AuthCard, FormMessage } from "@/components/auth/auth-card";
 import { Field } from "@/components/auth/field";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api-client";
+import { oauthErrorMessage, useProviderEnabled } from "@/lib/auth-providers";
 import { authCallbackUrl, getSupabase, safeNext } from "@/lib/supabase";
 
 function LoginForm() {
@@ -15,6 +16,7 @@ function LoginForm() {
   const next = safeNext(useSearchParams().get("next"));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const googleEnabled = useProviderEnabled("google");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +42,7 @@ function LoginForm() {
       provider: "google",
       options: { redirectTo: authCallbackUrl(next) },
     });
-    if (error) setError(errorMessage(error));
+    if (error) setError(oauthErrorMessage(errorMessage(error)));
   }
 
   const signupHref = next === "/dashboard" ? "/signup" : `/signup?next=${encodeURIComponent(next)}`;
@@ -71,9 +73,12 @@ function LoginForm() {
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      <Button type="button" variant="outline" onClick={onGoogle}>
-        Continue with Google
-      </Button>
+      {/* Shown only when Google is enabled in Supabase → Authentication → Providers. */}
+      {googleEnabled && (
+        <Button type="button" variant="outline" onClick={onGoogle}>
+          Continue with Google
+        </Button>
+      )}
     </AuthCard>
   );
 }

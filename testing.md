@@ -300,7 +300,7 @@ record's id; you reach them by clicking, not typing.
 | LGN-03 | Unconfirmed account → **Sign in** | Message "Email not confirmed" |
 | LGN-04 | Correct email + password | Button shows "Signing in…", then the dashboard (or onboarding if you have no organization) |
 | LGN-05 | Signed out, open http://localhost:3000/jobs directly | Redirected to `/login?next=/jobs`; after signing in you land on **Jobs** |
-| LGN-06 | **Continue with Google** | Unless Google is enabled in Supabase: "provider is not enabled" (expected) |
+| LGN-06 | Look for **Continue with Google** | Shown **only if** Google is enabled in Supabase (Authentication → Providers). While it's off, the button is hidden. When on: clicking it opens Google's account chooser and you return signed in |
 
 #### Page 7: Forgot password and Page 8: Reset password
 
@@ -705,7 +705,7 @@ mypy app               # expected: Success: no issues found
 ### 7.2 Frontend
 ```powershell
 cd D:\TalentFlow_AI\frontend
-npm run test           # expected: 38 passed
+npm run test           # expected: 41 passed
 npm run lint           # expected: no output (no problems)
 npm run typecheck      # expected: no output
 npm run build          # expected: 28 routes built
@@ -741,7 +741,7 @@ Expected behavior, not bugs (unless the description below is wrong):
 |---|---|---|
 | Scanned PDFs | Fail with "scanned PDF" | No OCR yet (roadmap) |
 | Word (.docx) resumes | Rejected | PDF only (roadmap) |
-| Google sign-in | "provider is not enabled" | Until enabled in Supabase |
+| Google sign-in | No "Continue with Google" button | Hidden until Google is enabled in Supabase (see `completion_briefing.md` → Common problems) |
 | AI on free tier | Rarely "busy or unavailable" (Google's 503) | Retried automatically (2 more tries, then backup models). If it still shows: wait a minute and try again |
 | First request after a pause (online version) | Slow (30–60 s) | Free hosting wakes up from sleep |
 | Retention purge | Not visible immediately | Runs every 6 hours; automated test covers it |
@@ -765,7 +765,7 @@ Open a GitHub issue with the **Bug** template, or send it to Claude to fix.
 
 ### Sign-off checklist
 
-- [ ] Stage A: health checks and all automated tests pass (301 backend, 38 frontend)
+- [ ] Stage A: health checks and all automated tests pass (301 backend, 41 frontend)
 - [ ] Stage C: public pages
 - [ ] Stage D: sign up, sign in, password reset, sign out
 - [ ] Stage E: onboarding, switcher, team and invitations, bell, feedback
