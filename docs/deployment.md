@@ -73,6 +73,8 @@ DATABASE_URL = postgresql+asyncpg://talentflow_app.<ref>:<app-password>@aws-0-<r
    | web | `NEXT_PUBLIC_API_URL` | `https://talentflow-api.onrender.com` (your API URL) |
    | web | `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
    | web | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the **publishable/anon** key |
+   | web | `NEXT_PUBLIC_OPERATOR_NAME` | your name (shown on /terms and /privacy) |
+   | web | `NEXT_PUBLIC_CONTACT_EMAIL` | a contact address for beta users (shown on /terms and /privacy) |
 
    Render URLs are `https://<service-name>.onrender.com`. If a name is taken, Render adds a suffix: copy the real URLs from the dashboard and update `FRONTEND_URL`, `CORS_ORIGINS` and `NEXT_PUBLIC_API_URL`. A change to a `NEXT_PUBLIC_*` value needs a **manual redeploy** of the web service, because it's baked in at build time.
 3. **Apply**. The first build takes several minutes. Open `https://talentflow-api.onrender.com/health`: it should return `{"status":"ok"}`.

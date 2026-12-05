@@ -3,7 +3,7 @@
 > A running record of what was built in each phase or week: the files created, what is inside them, and how each phase was verified.
 > **This file is updated at the end of every phase or week.** The newest phase goes at the bottom.
 >
-> **Last updated:** 2026-12-05 (fixes from manual testing: AI busy errors, job form validation, run/troubleshooting docs; **next: continue manual testing with `testing.md`**, then deploy, then the beta).
+> **Last updated:** 2026-12-05 (5 problems found in manual testing so far, all fixed and committed, latest `f82a524`; **next: continue manual testing with `testing.md`**, then deploy, then the beta).
 
 ## Progress at a glance
 
@@ -37,12 +37,24 @@ The plan (`docs/execution-plan.md`) has **6 phases (0–5) and 57 steps**. There
 
 | | Status |
 |---|---|
-| **Claude's part** (all code, tests, docs for all 6 phases) | ✅ **Complete.** Latest commit `a7ed904` (the job-form validation fix is not committed yet). 301 backend + 41 frontend automated tests pass |
+| **Claude's part** (all code, tests, docs for all 6 phases) | ✅ **Complete.** Latest commit `f82a524`, nothing uncommitted. 301 backend + 41 frontend automated tests pass |
 | Gemini key, private `resumes` bucket, commits to GitHub | ✅ Done by you |
 | **Manual testing** | ⏳ **Next: start now** |
 | Deployment, screenshots/video, beta | ⏳ After manual testing |
 
 **Order:** test on your computer → fix what's broken → deploy → screenshots/video → beta.
+
+### Manual testing so far (problems you found → fixed)
+
+| # | Date | Where | Problem | Cause | Status |
+|---|---|---|---|---|---|
+| 1 | 2026-12-04 | Any page | Browser `Runtime ChunkLoadError` | A production build replaced the running dev server's files | ✅ Fixed (separate `.next-build` folder for builds; restart steps in Common problems) |
+| 2 | 2026-12-04 | Backend start | `No module named 'sentry_sdk'` | Backend started with Windows' Python 3.11 instead of the project venv | ✅ Fixed (run commands now use `..\venv\Scripts\python.exe -m …`) |
+| 3 | 2026-12-04 | Jobs → Suggest from description | "The AI service is busy or unavailable" | Google Gemini free tier answering 503 "high demand" | ✅ Fixed (automatic retries + backup models) |
+| 4 | 2026-12-05 | Jobs → create/edit | "Request validation failed" | Skills box allowed skills over 100 characters / more than 50; generic error text | ✅ Fixed (limits in the skills box; field-level error messages everywhere) |
+| 5 | 2026-12-05 | Sign in → Continue with Google | `Unsupported provider: provider is not enabled` | Google sign-in is switched off in Supabase | ✅ Fixed (button hidden until Google is enabled); enabling Google is optional and manual |
+
+Keep going with `testing.md`; send each new problem with its test ID and it gets added here.
 
 ### Steps
 
